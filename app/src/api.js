@@ -20,6 +20,7 @@ async function appeler(url, options = {}) {
   if (!reponse.ok) {
     const erreur = new Error(donnees.erreur || t("Erreur du serveur. Réessayez dans un instant."));
     erreur.statut = reponse.status;
+    erreur.donnees = donnees;   // ex. liste des doublons possibles (statut 409)
     throw erreur;
   }
   if (donnees.csrf) jetonCsrf = donnees.csrf;

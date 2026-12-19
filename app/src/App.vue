@@ -22,6 +22,8 @@ async function seDeconnecter() {
     <RouterLink class="marque" to="/"><img :src="iconeUrl" alt="" width="32" height="32"> Lexik</RouterLink>
     <nav class="entete-actions">
       <template v-if="session.membre">
+        <RouterLink to="/">{{ t("Accueil") }}</RouterLink>
+        <RouterLink :to="{ name: 'vocabulaire' }">{{ t("Vocabulaire") }}</RouterLink>
         <span>{{ session.membre.nom }} · {{ session.membre.role_libelle }}</span>
         <a v-if="accesAdministration" href="admin/">{{ t("Administration") }}</a>
         <button type="button" class="lien" @click="seDeconnecter">{{ t("Déconnexion") }}</button>

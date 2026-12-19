@@ -17,9 +17,9 @@ h1 { margin-top: 0; font-size: 1.6rem; }
 form { display: flex; flex-direction: column; gap: .9rem; }
 label { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; color: var(--doux); }
 label.case { flex-direction: row; align-items: center; gap: .5rem; }
-input { font: inherit; padding: .65rem .75rem; border: 1px solid var(--ligne); border-radius: 10px; color: var(--encre); width: 100%; }
+input, select, textarea { font: inherit; padding: .65rem .75rem; border: 1px solid var(--ligne); border-radius: 10px; color: var(--encre); width: 100%; }
 label.case input { width: auto; }
-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: .75rem 1rem; cursor: pointer; }
 button:hover { background: var(--accent-fonce); }
 button:disabled { opacity: .6; cursor: wait; }
@@ -36,3 +36,44 @@ button.lien { background: none; color: var(--accent); padding: 0; font-weight: 4
 .liste-paquets span { color: var(--doux); }
 .bouton-langue { background: #e7ebf5; color: var(--encre); padding: .3rem .6rem; font-size: .85rem; border-radius: 8px; }
 .bouton-langue:hover { background: #d7ddeb; }
+
+/* Version 0.2 : vocabulaire */
+select, textarea { background: #fff; }
+textarea { resize: vertical; }
+h2 { font-size: 1.2rem; margin: 1.5rem 0 .6rem; }
+.carte h2 { margin-top: 0; }
+.barre-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .75rem 0; }
+.bouton { display: inline-block; font-weight: 600; background: var(--accent); color: #fff; border-radius: 10px; padding: .75rem 1rem; text-decoration: none; }
+.bouton:hover { background: var(--accent-fonce); }
+button.secondaire { background: #e7ebf5; color: var(--encre); }
+button.secondaire:hover { background: #d7ddeb; }
+button.danger { background: none; color: var(--erreur); border: 1px solid var(--erreur); }
+button.danger:hover { background: #fdecea; }
+.liste-paquets li p { margin: .3rem 0 0; }
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem 1rem; align-items: end; margin: 1rem 0 .25rem; }
+.liste-fiches { list-style: none; padding: 0; margin: 0; background: var(--carte); border: 1px solid var(--ligne); border-radius: 12px; }
+.liste-fiches li { padding: .6rem 1rem; border-top: 1px solid var(--ligne); overflow-wrap: anywhere; }
+.liste-fiches li:first-child { border-top: 0; }
+.liste-fiches a { display: flex; flex-wrap: wrap; gap: .1rem .6rem; text-decoration: none; color: var(--encre); }
+.liste-fiches a span { color: var(--doux); }
+.liste-fiches small { color: var(--doux); }
+.liste-fiches li.evidente { opacity: .6; }
+.fiche h1 { margin-bottom: .2rem; overflow-wrap: anywhere; }
+.fiche .traduction { font-size: 1.25rem; margin: .4rem 0 1rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .6rem; }
+.etiquette { background: #e7ebf5; border-radius: 999px; padding: .1rem .6rem; font-size: .82rem; }
+.etiquette.discrete { background: #f3e8d2; }
+.fiche dl { margin: 0; }
+.fiche dt { font-size: .85rem; color: var(--doux); margin-top: .6rem; }
+.fiche dd { margin: 0; }
+.exemples { padding-left: 1.1rem; }
+.exemples li { margin-bottom: .5rem; }
+.exemples small { display: block; color: var(--doux); }
+fieldset { border: 1px solid var(--ligne); border-radius: 10px; padding: .75rem; margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+legend { color: var(--doux); font-size: .95rem; padding: 0 .3rem; }
+.exemple-saisie { display: grid; grid-template-columns: 1fr; gap: .35rem; padding-bottom: .6rem; border-bottom: 1px dashed var(--ligne); }
+.exemple-saisie button { justify-self: start; }
+.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; }
+.avertissement { border-left-color: #c77700; }
+.avertissement ul { margin: .4rem 0 .8rem; padding-left: 1.1rem; }
+button.lien:hover { background: none; color: var(--accent-fonce); }

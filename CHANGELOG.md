@@ -1,6 +1,30 @@
 # Journal des versions — Lexik
 
-## Version 0.1 (en préparation, 19 décembre 2026) : comptes de la famille, rôles et dictionnaire de départ
+## Version 0.2 (en préparation, 19 décembre 2026) : créer et modifier les fiches et les paquets
+
+Chacun peut maintenant enrichir le vocabulaire depuis l'application, sur ordinateur comme sur téléphone.
+
+- **Nouvel écran Vocabulaire** (lien en haut de l'application) : les paquets sont classés en *Mes paquets*, *Paquets communs* et *Paquets partagés par la famille*, avec le nombre de fiches de chacun. Les paquets de l'accueil sont aussi cliquables.
+- **Paquets personnels pour tous**, apprenants compris : chacun crée ses paquets et y ajoute ses propres mots et expressions. Une case *Visible par la famille* (cochée par défaut) permet de le partager en lecture ou de le garder pour soi. Personne d'autre ne peut modifier un paquet personnel, pas même l'administrateur.
+- **Paquets communs** : l'administrateur et les contributeurs peuvent en créer, les renommer et modifier toutes leurs fiches. Un paquet ne se supprime que lorsqu'il est vide, pour ne jamais perdre de fiches par erreur.
+- **Fiche complète** : anglais, français (plusieurs sens séparés par « / »), type (mot, verbe à particule, expression courante, expression idiomatique, proverbe, faux ami) et jusqu'à 10 exemples avec leur traduction. Le lien *Plus de détails* ouvre les autres champs : sens mot à mot, ce que ça veut dire, équivalent français, registre (familier, soutenu…), anglais britannique ou américain, niveau (A1 à C2), thème, prononciation et notes.
+- **Doublons évités** : si le mot anglais existe déjà dans un paquet visible, l'application le signale avec un lien vers la fiche existante. On peut alors annuler ou *Enregistrer quand même*.
+- **Mots trop évidents** : le score de ressemblance est calculé dès qu'une fiche est créée ou que son anglais ou son français change. Une fiche trop évidente apparaît en grisé et reste à valider dans Administration → Vocabulaire, comme les autres.
+- **Dans un paquet** : recherche (accents et majuscules ignorés) dans l'anglais, le français et le thème, filtre par type, et case pour afficher ou cacher les mots trop évidents.
+- **Déplacer ou supprimer une fiche** depuis l'écran de modification. Une fiche supprimée disparaît pour tout le monde mais reste dans la base, avec la progression qui s'y rattache.
+- **Statistiques** : les créations, modifications et suppressions de fiches et de paquets apparaissent dans le journal (Administration → Statistiques).
+- **Livraison** : le paquet de livraison se crée maintenant aussi sous Windows (l'archive .zip ne se faisait pas).
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/vocabulaire.php` (**nouveau**) ;
+  - `includes/vocabulaire.php` (**nouveau**), `includes/activite.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.1 (mise en ligne le 19 décembre 2026) : comptes de la famille, rôles et dictionnaire de départ
 
 Première version de la nouvelle application. Elle pose les fondations ; les révisions arrivent dans les versions suivantes.
 

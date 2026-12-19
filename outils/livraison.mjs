@@ -69,7 +69,9 @@ if (!migrations.length) rmSync(base, { recursive: true });
 
 const zip = join(racine, `lexik-a-envoyer-${version}.zip`);
 rmSync(zip, { force: true });
-execSync(`cd "${cible}" && zip -qr "${zip}" .`);
+// Windows n'a pas la commande « zip » : on utilise « tar », fourni avec Windows 10 et 11 (-a = format choisi d'après l'extension .zip).
+if (process.platform === "win32") execSync(`tar -a -c -f "${zip}" *`, { cwd: cible });
+else execSync(`zip -qr "${zip}" .`, { cwd: cible });
 
 const lister = (d, p = "") => readdirSync(d, { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? lister(join(d, e.name), `${p}${e.name}/`) : [`${p}${e.name}`]));
