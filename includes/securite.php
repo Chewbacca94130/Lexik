@@ -13,15 +13,15 @@ const TENTATIVES_MINUTES = 15;     // … par adresse IP sur cette durée
 function limite_atteinte(string $ip, int $max = TENTATIVES_MAX, int $minutes = TENTATIVES_MINUTES): bool
 {
     $pdo = db();
-    $pdo->prepare('DELETE FROM tentatives_connexion WHERE essai_le < NOW() - INTERVAL 1 DAY')->execute();
-    $st = $pdo->prepare('SELECT COUNT(*) FROM tentatives_connexion WHERE ip = ? AND essai_le > NOW() - INTERVAL ' . (int) $minutes . ' MINUTE');
+    $pdo->prepare('DELETE FROM lexik_tentatives_connexion WHERE essai_le < NOW() - INTERVAL 1 DAY')->execute();
+    $st = $pdo->prepare('SELECT COUNT(*) FROM lexik_tentatives_connexion WHERE ip = ? AND essai_le > NOW() - INTERVAL ' . (int) $minutes . ' MINUTE');
     $st->execute([$ip]);
     return (int) $st->fetchColumn() >= $max;
 }
 
 function noter_tentative(string $ip): void
 {
-    db()->prepare('INSERT INTO tentatives_connexion (ip) VALUES (?)')->execute([$ip]);
+    db()->prepare('INSERT INTO lexik_tentatives_connexion (ip) VALUES (?)')->execute([$ip]);
 }
 
 function ip_client(): string

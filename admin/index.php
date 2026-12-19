@@ -8,12 +8,12 @@ $pdo = db();
 calculer_transparences_manquantes();
 $seuil = seuil_transparence();
 $chiffres = [
-    t('Membres actifs') => (int) $pdo->query('SELECT COUNT(*) FROM utilisateurs WHERE actif = 1')->fetchColumn(),
-    t('Paquets') => (int) $pdo->query('SELECT COUNT(*) FROM paquets')->fetchColumn(),
-    t('Fiches') => (int) $pdo->query('SELECT COUNT(*) FROM fiches WHERE actif = 1')->fetchColumn(),
-    t('Exemples') => (int) $pdo->query('SELECT COUNT(*) FROM exemples')->fetchColumn(),
+    t('Membres actifs') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_utilisateurs WHERE actif = 1')->fetchColumn(),
+    t('Paquets') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_paquets')->fetchColumn(),
+    t('Fiches') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_fiches WHERE actif = 1')->fetchColumn(),
+    t('Exemples') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_exemples')->fetchColumn(),
 ];
-$st = $pdo->prepare("SELECT COUNT(*) FROM fiches WHERE actif = 1 AND statut_transparence = 'auto' AND type <> 'faux_ami' AND transparence >= ?");
+$st = $pdo->prepare("SELECT COUNT(*) FROM lexik_fiches WHERE actif = 1 AND statut_transparence = 'auto' AND type <> 'faux_ami' AND transparence >= ?");
 $st->execute([$seuil]);
 $aValider = (int) $st->fetchColumn();
 

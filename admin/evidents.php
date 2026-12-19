@@ -23,10 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))));
         if ((int) ($_POST['une'] ?? 0) > 0) $ids = [(int) $_POST['une']];
         $sql = match ($action) {
-            'masquer' => "UPDATE fiches SET statut_transparence = 'masquee' WHERE id = ?",
-            'garder'  => "UPDATE fiches SET statut_transparence = 'gardee' WHERE id = ?",
-            'faux_ami'=> "UPDATE fiches SET statut_transparence = 'gardee', type = 'faux_ami' WHERE id = ?",
-            'auto'    => "UPDATE fiches SET statut_transparence = 'auto' WHERE id = ?",
+            'masquer' => "UPDATE lexik_fiches SET statut_transparence = 'masquee' WHERE id = ?",
+            'garder'  => "UPDATE lexik_fiches SET statut_transparence = 'gardee' WHERE id = ?",
+            'faux_ami'=> "UPDATE lexik_fiches SET statut_transparence = 'gardee', type = 'faux_ami' WHERE id = ?",
+            'auto'    => "UPDATE lexik_fiches SET statut_transparence = 'auto' WHERE id = ?",
             default   => null,
         };
         if ($sql && $ids) {
@@ -46,14 +46,14 @@ $colonnes = 'f.id, f.terme, f.traduction, f.type, f.transparence, f.statut_trans
 $fiches = [];
 $doublons = [];
 if ($vue === 'a_valider') {
-    $st = $pdo->prepare("SELECT $colonnes FROM fiches f JOIN paquets p ON p.id = f.paquet_id
+    $st = $pdo->prepare("SELECT $colonnes FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
                          WHERE f.actif = 1 AND f.statut_transparence = 'auto' AND f.type <> 'faux_ami' AND f.transparence >= ?
                          ORDER BY f.transparence DESC, f.terme");
     $st->execute([$seuil]);
     $fiches = $st->fetchAll();
 } elseif ($vue === 'doublons') {
     // Même traduction (sans accents ni majuscules) ou même terme anglais, dans des fiches différentes.
-    $toutes = $pdo->query("SELECT $colonnes FROM fiches f JOIN paquets p ON p.id = f.paquet_id WHERE f.actif = 1 ORDER BY f.terme")->fetchAll();
+    $toutes = $pdo->query("SELECT $colonnes FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id WHERE f.actif = 1 ORDER BY f.terme")->fetchAll();
     $groupes = [];
     foreach ($toutes as $f) {
         $groupes['en:' . normaliser_terme($f['terme'])][] = $f;
@@ -66,7 +66,7 @@ if ($vue === 'a_valider') {
         if (count($g) > 1 && count(array_unique(array_column($g, 'id'))) > 1) $doublons[$cle] = $g;
     }
 } else {
-    $st = $pdo->prepare("SELECT $colonnes FROM fiches f JOIN paquets p ON p.id = f.paquet_id
+    $st = $pdo->prepare("SELECT $colonnes FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
                          WHERE f.actif = 1 AND f.statut_transparence = ? ORDER BY f.terme");
     $st->execute([$vue]);
     $fiches = $st->fetchAll();

@@ -4,7 +4,7 @@ require __DIR__ . '/_init.php';
 exiger_acces('membres');
 $pdo = db();
 $compte = [];
-foreach ($pdo->query('SELECT role, COUNT(*) n FROM utilisateurs WHERE actif = 1 GROUP BY role') as $r) $compte[$r['role']] = (int) $r['n'];
+foreach ($pdo->query('SELECT role, COUNT(*) n FROM lexik_utilisateurs WHERE actif = 1 GROUP BY role') as $r) $compte[$r['role']] = (int) $r['n'];
 
 entete(t('Rôles'), 'roles');
 ?>

@@ -34,7 +34,7 @@ function appareil_client(): string
 function journaliser(?int $utilisateurId, string $type, string $cible = ''): void
 {
     try {
-        db()->prepare('INSERT INTO activite (utilisateur_id, type, cible, appareil) VALUES (?, ?, ?, ?)')
+        db()->prepare('INSERT INTO lexik_activite (utilisateur_id, type, cible, appareil) VALUES (?, ?, ?, ?)')
             ->execute([$utilisateurId, mb_substr($type, 0, 30), mb_substr($cible, 0, 120), appareil_client()]);
     } catch (Throwable $e) {
         error_log('[activite] ' . $e->getMessage());

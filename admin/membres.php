@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Garde-fou : il doit toujours rester au moins un administrateur actif.
     $autresAdmins = function (int $sauf) use ($pdo): int {
-        $st = $pdo->prepare("SELECT COUNT(*) FROM utilisateurs WHERE role = 'admin' AND actif = 1 AND id <> ?");
+        $st = $pdo->prepare("SELECT COUNT(*) FROM lexik_utilisateurs WHERE role = 'admin' AND actif = 1 AND id <> ?");
         $st->execute([$sauf]);
         return (int) $st->fetchColumn();
     };
@@ -26,29 +26,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         journaliser((int) $moi['id'], 'invitation_creee', libelle_role($role) . ($courriel ? " · $courriel" : ''));
         flash(t('Invitation créée. Copiez le lien ci-dessous et envoyez-le à la personne (valable %d jours).', JOURS_INVITATION));
     } elseif ($action === 'revoquer') {
-        $pdo->prepare('DELETE FROM invitations WHERE id = ? AND utilisee_le IS NULL')->execute([$id]);
+        $pdo->prepare('DELETE FROM lexik_invitations WHERE id = ? AND utilisee_le IS NULL')->execute([$id]);
         flash(t('Invitation annulée.'));
     } elseif ($action === 'role') {
         $role = (string) ($_POST['role'] ?? '');
         if (!role_valide($role)) { flash(t('Rôle inconnu.'), 'erreur'); rediriger('membres.php'); }
         if ($role !== 'admin' && $autresAdmins($id) === 0) { flash(t('Il doit rester au moins un administrateur.'), 'erreur'); rediriger('membres.php'); }
-        $pdo->prepare('UPDATE utilisateurs SET role = ? WHERE id = ?')->execute([$role, $id]);
+        $pdo->prepare('UPDATE lexik_utilisateurs SET role = ? WHERE id = ?')->execute([$role, $id]);
         journaliser((int) $moi['id'], 'role_modifie', "membre $id → " . libelle_role($role));
         flash(t('Rôle modifié.'));
     } elseif ($action === 'desactiver' || $action === 'reactiver') {
         $actif = $action === 'reactiver' ? 1 : 0;
         if (!$actif && $autresAdmins($id) === 0) { flash(t('Il doit rester au moins un administrateur actif.'), 'erreur'); rediriger('membres.php'); }
-        $pdo->prepare('UPDATE utilisateurs SET actif = ? WHERE id = ?')->execute([$actif, $id]);
-        if (!$actif) $pdo->prepare('DELETE FROM jetons_connexion WHERE utilisateur_id = ?')->execute([$id]);
+        $pdo->prepare('UPDATE lexik_utilisateurs SET actif = ? WHERE id = ?')->execute([$actif, $id]);
+        if (!$actif) $pdo->prepare('DELETE FROM lexik_jetons_connexion WHERE utilisateur_id = ?')->execute([$id]);
         journaliser((int) $moi['id'], $actif ? 'membre_reactive' : 'membre_desactive', "membre $id");
         flash($actif ? t('Membre réactivé.') : t('Membre désactivé : il ne peut plus se connecter. Sa progression est conservée.'));
     }
     rediriger('membres.php');
 }
 
-$membres = $pdo->query('SELECT id, nom, courriel, role, actif, derniere_connexion, cree_le FROM utilisateurs ORDER BY actif DESC, nom')->fetchAll();
+$membres = $pdo->query('SELECT id, nom, courriel, role, actif, derniere_connexion, cree_le FROM lexik_utilisateurs ORDER BY actif DESC, nom')->fetchAll();
 $invitations = $pdo->query('SELECT i.id, i.courriel, i.role, i.expire_le, i.cree_le, u.nom AS par
-                            FROM invitations i LEFT JOIN utilisateurs u ON u.id = i.cree_par
+                            FROM lexik_invitations i LEFT JOIN lexik_utilisateurs u ON u.id = i.cree_par
                             WHERE i.utilisee_le IS NULL AND i.expire_le > NOW() ORDER BY i.cree_le DESC')->fetchAll();
 $lien = $_SESSION['dernier_lien'] ?? null;
 unset($_SESSION['dernier_lien']);

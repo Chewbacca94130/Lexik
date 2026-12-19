@@ -36,7 +36,7 @@ function csrf_valide(string $jeton): bool
     return $jeton !== '' && hash_equals(jeton_csrf(), $jeton);
 }
 
-/** Le membre connecté (ligne de la table utilisateurs, sans le mot de passe), ou null. */
+/** Le membre connecté (ligne de la table lexik_utilisateurs, sans le mot de passe), ou null. */
 function membre_connecte(): ?array
 {
     static $cache = false;
@@ -47,7 +47,7 @@ function membre_connecte(): ?array
     $cache = null;
     if ($id > 0) {
         $st = db()->prepare('SELECT id, nom, courriel, role, actif, nouvelles_par_jour, objectif_quotidien, accent, afficher_transparents
-                             FROM utilisateurs WHERE id = ?');
+                             FROM lexik_utilisateurs WHERE id = ?');
         $st->execute([$id]);
         $m = $st->fetch();
         if ($m && (int) $m['actif'] === 1 && role_valide($m['role'])) {
@@ -65,7 +65,7 @@ function ouvrir_session(int $id, bool $souvenir): void
     session_regenerate_id(true);
     $_SESSION['membre_id'] = $id;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    db()->prepare('UPDATE utilisateurs SET derniere_connexion = NOW() WHERE id = ?')->execute([$id]);
+    db()->prepare('UPDATE lexik_utilisateurs SET derniere_connexion = NOW() WHERE id = ?')->execute([$id]);
     if ($souvenir) creer_souvenir($id);
 }
 
@@ -73,7 +73,7 @@ function fermer_session(): void
 {
     $jeton = (string) ($_COOKIE[COOKIE_SOUVENIR] ?? '');
     if ($jeton !== '') {
-        db()->prepare('DELETE FROM jetons_connexion WHERE jeton_hash = ?')->execute([hash('sha256', $jeton)]);
+        db()->prepare('DELETE FROM lexik_jetons_connexion WHERE jeton_hash = ?')->execute([hash('sha256', $jeton)]);
         poser_cookie_souvenir('', time() - 3600);
     }
     $_SESSION = [];
@@ -90,7 +90,7 @@ function poser_cookie_souvenir(string $valeur, int $expire): void
 function creer_souvenir(int $id): void
 {
     $jeton = bin2hex(random_bytes(32));
-    db()->prepare('INSERT INTO jetons_connexion (utilisateur_id, jeton_hash, expire_le) VALUES (?, ?, NOW() + INTERVAL ' . JOURS_SOUVENIR . ' DAY)')
+    db()->prepare('INSERT INTO lexik_jetons_connexion (utilisateur_id, jeton_hash, expire_le) VALUES (?, ?, NOW() + INTERVAL ' . JOURS_SOUVENIR . ' DAY)')
         ->execute([$id, hash('sha256', $jeton)]);
     poser_cookie_souvenir($jeton, time() + JOURS_SOUVENIR * 86400);
 }
@@ -101,15 +101,15 @@ function reprendre_avec_souvenir(): int
     $jeton = (string) ($_COOKIE[COOKIE_SOUVENIR] ?? '');
     if (!preg_match('/^[a-f0-9]{64}$/', $jeton)) return 0;
     $pdo = db();
-    $pdo->exec('DELETE FROM jetons_connexion WHERE expire_le < NOW()');
-    $st = $pdo->prepare('SELECT id, utilisateur_id FROM jetons_connexion WHERE jeton_hash = ?');
+    $pdo->exec('DELETE FROM lexik_jetons_connexion WHERE expire_le < NOW()');
+    $st = $pdo->prepare('SELECT id, utilisateur_id FROM lexik_jetons_connexion WHERE jeton_hash = ?');
     $st->execute([hash('sha256', $jeton)]);
     $ligne = $st->fetch();
     if (!$ligne) {
         poser_cookie_souvenir('', time() - 3600);
         return 0;
     }
-    $pdo->prepare('DELETE FROM jetons_connexion WHERE id = ?')->execute([$ligne['id']]);
+    $pdo->prepare('DELETE FROM lexik_jetons_connexion WHERE id = ?')->execute([$ligne['id']]);
     $id = (int) $ligne['utilisateur_id'];
     session_regenerate_id(true);
     $_SESSION['membre_id'] = $id;
@@ -120,5 +120,5 @@ function reprendre_avec_souvenir(): int
 /** Nombre de membres : 0 = installation pas encore faite (création du premier administrateur). */
 function nombre_membres(): int
 {
-    return (int) db()->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn();
+    return (int) db()->query('SELECT COUNT(*) FROM lexik_utilisateurs')->fetchColumn();
 }

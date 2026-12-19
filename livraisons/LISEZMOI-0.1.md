@@ -11,18 +11,21 @@ Ce paquet contient :
 
 L'ancienne application (Lexique) n'est pas touchée : installez Lexik dans un dossier et un sous-domaine à part.
 
-## 1. Créer la base
+## 1. Choisir la base
 
-1. Espace client OVH → **Hébergements → votre hébergement → Bases de données → Créer une base de données**.
-2. Choisissez MySQL, notez le **serveur**, le **nom de la base**, l'**utilisateur** et le **mot de passe**.
-3. Une base existante peut aussi servir si elle est **réservée à Lexik** (les noms de tables comme `utilisateurs` ou `parametres` ne doivent pas déjà exister).
+Lexik s'installe dans la base OVH existante, celle qui contient déjà les données de debacker.ca. Toutes ses tables commencent par `lexik_` : elles sont regroupées dans phpMyAdmin et ne se mélangent pas avec les autres.
+
+1. Espace client OVH → **Hébergements → votre hébergement → Bases de données** : repérez la base de debacker.ca.
+2. Notez le **serveur**, le **nom de la base**, l'**utilisateur** et le **mot de passe**.
+3. **Faites une sauvegarde** de cette base avant de continuer : phpMyAdmin → onglet **Exporter** → **Exécuter**.
+4. Vérifiez qu'aucune table ne commence déjà par `lexik_`.
 
 ## 2. Remplir la base
 
 1. Ouvrez phpMyAdmin sur cette base (lien dans l'espace client OVH).
 2. Onglet **Importer** → choisissez `base/schema.sql` → **Exécuter**.
 3. Onglet **Importer** → choisissez `base/donnees_initiales.sql` → **Exécuter**.
-4. Vérification : l'onglet **Structure** doit montrer 15 tables, et la table `fiches` 432 lignes.
+4. Vérification : l'onglet **Structure** doit montrer 15 nouvelles tables `lexik_…`, et la table `lexik_fiches` 432 lignes.
 
 ## 3. Préparer la configuration
 

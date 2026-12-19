@@ -44,11 +44,11 @@ function db(): PDO
     return $pdo;
 }
 
-/** Réglage général (table parametres), avec une valeur par défaut. */
+/** Réglage général (table lexik_parametres), avec une valeur par défaut. */
 function parametre(string $cle, string $defaut = ''): string
 {
     try {
-        $st = db()->prepare('SELECT valeur FROM parametres WHERE cle = ?');
+        $st = db()->prepare('SELECT valeur FROM lexik_parametres WHERE cle = ?');
         $st->execute([$cle]);
         $v = $st->fetchColumn();
         return $v === false ? $defaut : (string) $v;
@@ -59,6 +59,6 @@ function parametre(string $cle, string $defaut = ''): string
 
 function enregistrer_parametre(string $cle, string $valeur): void
 {
-    db()->prepare('INSERT INTO parametres (cle, valeur) VALUES (?, ?) ON DUPLICATE KEY UPDATE valeur = VALUES(valeur)')
+    db()->prepare('INSERT INTO lexik_parametres (cle, valeur) VALUES (?, ?) ON DUPLICATE KEY UPDATE valeur = VALUES(valeur)')
         ->execute([$cle, $valeur]);
 }

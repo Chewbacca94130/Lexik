@@ -17,8 +17,8 @@ $paquets = $pdo->prepare(
             COUNT(f.id) AS fiches,
             SUM(f.type <> \'faux_ami\' AND (f.statut_transparence = \'masquee\'
                 OR (f.statut_transparence = \'auto\' AND f.transparence >= ?))) AS evidentes
-     FROM paquets p
-     LEFT JOIN fiches f ON f.paquet_id = p.id AND f.actif = 1
+     FROM lexik_paquets p
+     LEFT JOIN lexik_fiches f ON f.paquet_id = p.id AND f.actif = 1
      WHERE p.proprietaire_id IS NULL OR p.partage = 1 OR p.proprietaire_id = ?
      GROUP BY p.id ORDER BY p.position, p.nom'
 );
