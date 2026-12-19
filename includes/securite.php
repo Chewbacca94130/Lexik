@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Outils de sécurité partagés par l'administration et l'API.
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/langue.php';
 
 const TENTATIVES_MAX = 8;          // échecs de connexion permis…
 const TENTATIVES_MINUTES = 15;     // … par adresse IP sur cette durée
@@ -42,7 +43,7 @@ function courriel_valide(string $courriel): bool
 /** Règle commune des mots de passe : au moins 8 caractères. Renvoie un message d'erreur ou ''. */
 function erreur_mot_de_passe(string $mdp): string
 {
-    if (mb_strlen($mdp) < 8) return 'Le mot de passe doit contenir au moins 8 caractères.';
-    if (strlen($mdp) > 200) return 'Le mot de passe est trop long.';
+    if (mb_strlen($mdp) < 8) return t('Le mot de passe doit contenir au moins 8 caractères.');
+    if (strlen($mdp) > 200) return t('Le mot de passe est trop long.');
     return '';
 }

@@ -74,13 +74,14 @@ if (is_file($fichier)) {
     }
 }
 
-entete('Nouveautés', 'nouveautes');
+entete(t('Nouveautés'), 'nouveautes');
 ?>
-<h1>Nouveautés</h1>
-<p class="aide">Ce qui a changé à chaque version de Lexik. Vous utilisez la <strong>version <?= h(VERSION_APP) ?></strong>.</p>
+<h1><?= h(t('Nouveautés')) ?></h1>
+<p class="aide"><?= h(t('Ce qui a changé à chaque version de Lexik. Vous utilisez la version %s.', VERSION_APP)) ?>
+  <?php if (langue_courante() === 'en'): ?><?= h(t('Le journal des versions est rédigé en français.')) ?><?php endif; ?></p>
 
 <?php if (!$versions): ?>
-  <div class="flash flash-erreur">Le journal des versions est introuvable : envoyez le fichier <code>CHANGELOG.md</code> à la racine du site.</div>
+  <div class="flash flash-erreur"><?= h(t('Le journal des versions est introuvable : envoyez le fichier CHANGELOG.md à la racine du site.')) ?></div>
 <?php endif; ?>
 
 <?php $premiere = true; foreach ($versions as $titre => $lignes): ?>

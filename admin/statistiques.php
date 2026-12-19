@@ -4,7 +4,7 @@ require __DIR__ . '/_init.php';
 exiger_acces('statistiques');
 $pdo = db();
 
-const PERIODES = [7 => '7 jours', 30 => '30 jours', 90 => '90 jours', 365 => '12 mois'];
+const PERIODES = [7 => '7 jours', 30 => '30 jours', 90 => '90 jours', 365 => '12 mois'];   // traduits à l'affichage
 $jours = (int) ($_GET['jours'] ?? 30);
 if (!isset(PERIODES[$jours])) $jours = 30;
 $depuis = 'a.cree_le >= CURDATE() - INTERVAL ' . ($jours - 1) . ' DAY';
@@ -41,34 +41,34 @@ $pages = lignes("SELECT a.cible, COUNT(*) n FROM activite a WHERE $depuis AND a.
 $journal = lignes("SELECT a.cree_le, a.type, a.cible, a.appareil, u.nom FROM activite a LEFT JOIN utilisateurs u ON u.id = a.utilisateur_id
   WHERE a.type <> 'page' ORDER BY a.id DESC LIMIT 40");
 
-entete('Statistiques d’utilisation', 'statistiques');
+entete(t('Statistiques d’utilisation'), 'statistiques');
 ?>
-<h1>Statistiques d’utilisation</h1>
-<nav class="onglets" aria-label="Période">
-  <?php foreach (PERIODES as $n => $libelle): ?><a href="?jours=<?= $n ?>" class="<?= $n === $jours ? 'actif' : '' ?>"><?= h($libelle) ?></a><?php endforeach; ?>
+<h1><?= h(t('Statistiques d’utilisation')) ?></h1>
+<nav class="onglets" aria-label="<?= h(t('Période')) ?>">
+  <?php foreach (PERIODES as $n => $libelle): ?><a href="?jours=<?= $n ?>" class="<?= $n === $jours ? 'actif' : '' ?>"><?= h(t($libelle)) ?></a><?php endforeach; ?>
 </nav>
 <div class="tuiles">
-  <div class="tuile"><strong><?= (int) $totaux['actifs'] ?></strong><span>membres actifs</span></div>
-  <div class="tuile"><strong><?= (int) $totaux['connexions'] ?></strong><span>connexions</span></div>
-  <div class="tuile"><strong><?= (int) $totaux['jours_utilisation'] ?></strong><span>jours d’utilisation (tous membres)</span></div>
-  <div class="tuile"><strong><?= $revisions ?></strong><span>réponses en révision</span></div>
+  <div class="tuile"><strong><?= (int) $totaux['actifs'] ?></strong><span><?= h(t('membres actifs')) ?></span></div>
+  <div class="tuile"><strong><?= (int) $totaux['connexions'] ?></strong><span><?= h(t('connexions')) ?></span></div>
+  <div class="tuile"><strong><?= (int) $totaux['jours_utilisation'] ?></strong><span><?= h(t('jours d’utilisation (tous membres)')) ?></span></div>
+  <div class="tuile"><strong><?= $revisions ?></strong><span><?= h(t('réponses en révision')) ?></span></div>
 </div>
-<?php if ((int) $totaux['echecs'] > 0): ?><p class="aide"><?= (int) $totaux['echecs'] ?> tentative(s) de connexion refusée(s) sur la période.</p><?php endif; ?>
+<?php if ((int) $totaux['echecs'] > 0): ?><p class="aide"><?= h(t('%d tentative(s) de connexion refusée(s) sur la période.', (int) $totaux['echecs'])) ?></p><?php endif; ?>
 
-<h2>Par membre</h2>
+<h2><?= h(t('Par membre')) ?></h2>
 <div class="table-defilante"><table class="tableau">
-  <thead><tr><th>Membre</th><th>Rôle</th><th>Jours d’utilisation</th><th>Connexions</th><th>Réponses</th><th>Dernière activité</th></tr></thead>
+  <thead><tr><th><?= h(t('Membre')) ?></th><th><?= h(t('Rôle')) ?></th><th><?= h(t('Jours d’utilisation')) ?></th><th><?= h(t('Connexions')) ?></th><th><?= h(t('Réponses')) ?></th><th><?= h(t('Dernière activité')) ?></th></tr></thead>
   <tbody><?php foreach ($parMembre as $p): ?>
     <tr><td><?= h($p['nom']) ?></td><td><?= h(libelle_role($p['role'])) ?></td><td class="centre"><?= (int) $p['jours'] ?></td>
       <td class="centre"><?= (int) $p['connexions'] ?></td><td class="centre"><?= (int) $p['reponses'] ?></td><td><?= date_fr($p['dernier']) ?></td></tr>
   <?php endforeach; ?></tbody>
 </table></div>
 
-<h2>Membres actifs par jour</h2>
-<?php if (!$parJour): ?><p>Aucune activité sur la période.</p><?php else: ?>
-<div class="barres" role="img" aria-label="Nombre de membres actifs par jour">
+<h2><?= h(t('Membres actifs par jour')) ?></h2>
+<?php if (!$parJour): ?><p><?= h(t('Aucune activité sur la période.')) ?></p><?php else: ?>
+<div class="barres" role="img" aria-label="<?= h(t('Nombre de membres actifs par jour')) ?>">
   <?php foreach ($parJour as $j): ?>
-    <div class="barre-jour" title="<?= h(date_fr($j['jour'], false)) ?> : <?= (int) $j['membres'] ?> membre(s)">
+    <div class="barre-jour" title="<?= h(date_fr($j['jour'], false)) ?> : <?= h(t('%d membre(s)', (int) $j['membres'])) ?>">
       <span style="height: <?= round((int) $j['membres'] / $maxJour * 100) ?>%"></span><small><?= h(date('d/m', strtotime($j['jour']))) ?></small>
     </div>
   <?php endforeach; ?>
@@ -76,21 +76,21 @@ entete('Statistiques d’utilisation', 'statistiques');
 <?php endif; ?>
 
 <div class="deux-colonnes">
-  <section><h2>Appareils (connexions)</h2>
+  <section><h2><?= h(t('Appareils (connexions)')) ?></h2>
     <?php if (!$appareils): ?><p>—</p><?php endif; ?>
-    <ul class="liste-puces"><?php foreach ($appareils as $a): ?><li><?= h(ucfirst($a['appareil'])) ?> : <?= (int) $a['n'] ?></li><?php endforeach; ?></ul>
+    <ul class="liste-puces"><?php foreach ($appareils as $a): ?><li><?= h(ucfirst(t($a['appareil']))) ?> : <?= (int) $a['n'] ?></li><?php endforeach; ?></ul>
   </section>
-  <section><h2>Écrans les plus ouverts</h2>
+  <section><h2><?= h(t('Écrans les plus ouverts')) ?></h2>
     <?php if (!$pages): ?><p>—</p><?php endif; ?>
     <ul class="liste-puces"><?php foreach ($pages as $p): ?><li><?= h($p['cible']) ?> : <?= (int) $p['n'] ?></li><?php endforeach; ?></ul>
   </section>
 </div>
 
-<h2>Journal récent</h2>
+<h2><?= h(t('Journal récent')) ?></h2>
 <div class="table-defilante"><table class="tableau">
-  <thead><tr><th>Date</th><th>Membre</th><th>Événement</th><th>Détail</th><th>Appareil</th></tr></thead>
+  <thead><tr><th><?= h(t('Date')) ?></th><th><?= h(t('Membre')) ?></th><th><?= h(t('Événement')) ?></th><th><?= h(t('Détail')) ?></th><th><?= h(t('Appareil')) ?></th></tr></thead>
   <tbody><?php foreach ($journal as $e): ?>
-    <tr><td><?= date_fr($e['cree_le']) ?></td><td><?= h($e['nom'] ?? '—') ?></td><td><?= h(TYPES_ACTIVITE[$e['type']] ?? $e['type']) ?></td><td><?= h($e['cible']) ?></td><td><?= h($e['appareil']) ?></td></tr>
+    <tr><td><?= date_fr($e['cree_le']) ?></td><td><?= h($e['nom'] ?? '—') ?></td><td><?= h(isset(TYPES_ACTIVITE[$e['type']]) ? t(TYPES_ACTIVITE[$e['type']]) : $e['type']) ?></td><td><?= h($e['cible']) ?></td><td><?= h($e['appareil'] !== '' ? t($e['appareil']) : '') ?></td></tr>
   <?php endforeach; ?></tbody>
 </table></div>
 <?php pied();

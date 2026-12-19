@@ -2,7 +2,7 @@
 export function allerApresConnexion(routeur, membre) {
   const retour = sessionStorage.getItem("lexik_retour");
   sessionStorage.removeItem("lexik_retour");
-  if (retour === "admin" && membre.droits.some((d) => d !== "apprendre")) {
+  if (retour === "admin" && membre.administration) {
     location.href = "admin/";
     return;
   }

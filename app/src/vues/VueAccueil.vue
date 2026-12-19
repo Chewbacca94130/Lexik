@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from "vue";
 import { lire } from "../api.js";
 import { session } from "../session.js";
+import { t } from "../i18n.js";
 
 const resume = ref(null);
 const erreur = ref("");
@@ -19,28 +20,28 @@ onMounted(async () => {
 
 <template>
   <section>
-    <h1>Bonjour {{ session.membre.nom }} !</h1>
-    <p class="aide">Rôle : {{ session.membre.role_libelle }}.</p>
+    <h1>{{ t("Bonjour {0} !", session.membre.nom) }}</h1>
+    <p class="aide">{{ t("Rôle : {0}.", session.membre.role_libelle) }}</p>
 
     <p v-if="erreur" class="message-erreur">{{ erreur }}</p>
     <template v-else-if="resume">
       <div class="tuiles">
-        <div class="tuile"><strong>{{ aApprendre }}</strong><span>fiches à apprendre</span></div>
-        <div class="tuile"><strong>{{ resume.paquets.length }}</strong><span>paquets</span></div>
-        <div class="tuile"><strong>{{ resume.total_evidentes }}</strong><span>mots trop évidents mis de côté</span></div>
+        <div class="tuile"><strong>{{ aApprendre }}</strong><span>{{ t("fiches à apprendre") }}</span></div>
+        <div class="tuile"><strong>{{ resume.paquets.length }}</strong><span>{{ t("paquets") }}</span></div>
+        <div class="tuile"><strong>{{ resume.total_evidentes }}</strong><span>{{ t("mots trop évidents mis de côté") }}</span></div>
       </div>
       <div class="encadre">
-        <strong>Bientôt : la session de révision du jour.</strong>
-        Cette première version installe les comptes et le vocabulaire. Les révisions espacées arrivent dans une prochaine version.
+        <strong>{{ t("Bientôt : la session de révision du jour.") }}</strong>
+        {{ t("Cette première version installe les comptes et le vocabulaire. Les révisions espacées arrivent dans une prochaine version.") }}
       </div>
-      <h2>Paquets</h2>
+      <h2>{{ t("Paquets") }}</h2>
       <ul class="liste-paquets">
         <li v-for="p in resume.paquets" :key="p.id">
           <strong>{{ p.nom }}</strong>
-          <span> · {{ p.fiches - p.evidentes }} fiches<template v-if="!p.commun"> · paquet personnel</template></span>
+          <span> · {{ t("{0} fiches", p.fiches - p.evidentes) }}<template v-if="!p.commun"> · {{ t("paquet personnel") }}</template></span>
         </li>
       </ul>
     </template>
-    <p v-else class="chargement">Chargement…</p>
+    <p v-else class="chargement">{{ t("Chargement…") }}</p>
   </section>
 </template>

@@ -1,0 +1,37 @@
+// Traductions anglaises de l'application (le texte français sert de clé). Un texte absent s'affiche en français.
+export default {
+  "Administration": "Administration",
+  "Déconnexion": "Sign out",
+  "Chargement…": "Loading…",
+  "version {0}": "version {0}",
+  "Changer de langue": "Change language",
+  "Impossible de joindre le serveur. Vérifiez votre connexion.": "Can’t reach the server. Check your connection.",
+  "Erreur du serveur. Réessayez dans un instant.": "Server error. Please try again in a moment.",
+  "Connexion": "Sign in",
+  "Courriel": "Email",
+  "Mot de passe": "Password",
+  "Rester connecté sur cet appareil": "Stay signed in on this device",
+  "Se connecter": "Sign in",
+  "Pas encore de compte ? Lexik est réservé à la famille : demandez un lien d’invitation à l’administrateur.":
+    "No account yet? Lexik is for the family only: ask the administrator for an invitation link.",
+  "Installation de Lexik": "Lexik setup",
+  "Bienvenue dans Lexik": "Welcome to Lexik",
+  "Aucun compte n’existe encore. Créez le compte de l’administrateur : vous pourrez ensuite inviter la famille.":
+    "No account exists yet. Create the administrator account: you can then invite the family.",
+  "Vous êtes invité comme {0}. Créez votre compte pour commencer.": "You are invited as {0}. Create your account to get started.",
+  "Aller à la connexion": "Go to sign in",
+  "Prénom": "First name",
+  "Mot de passe (8 caractères minimum)": "Password (at least 8 characters)",
+  "Créer mon compte": "Create my account",
+  "Bonjour {0} !": "Hello {0}!",
+  "Rôle : {0}.": "Role: {0}.",
+  "fiches à apprendre": "cards to learn",
+  "paquets": "decks",
+  "mots trop évidents mis de côté": "too-obvious words set aside",
+  "Bientôt : la session de révision du jour.": "Coming soon: today’s review session.",
+  "Cette première version installe les comptes et le vocabulaire. Les révisions espacées arrivent dans une prochaine version.":
+    "This first version sets up accounts and vocabulary. Spaced reviews are coming in a future version.",
+  "Paquets": "Decks",
+  "{0} fiches": "{0} cards",
+  "paquet personnel": "personal deck",
+};

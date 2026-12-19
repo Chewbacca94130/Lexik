@@ -59,7 +59,7 @@ function verifier_csrf(): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valide((string) ($_POST['csrf'] ?? ''))) {
         http_response_code(400);
-        exit('Requête invalide. Rechargez la page et réessayez.');
+        exit(t('Requête invalide. Rechargez la page et réessayez.'));
     }
 }
 
@@ -71,8 +71,8 @@ function exiger_acces(?string $droit): array
     $autorise = $droit === null ? acces_administration($m) : a_le_droit($m, $droit);
     if (!$autorise) {
         http_response_code(403);
-        entete('Accès refusé');
-        echo '<h1>Accès refusé</h1><p>Votre rôle (' . h(libelle_role($m['role'])) . ') ne donne pas accès à cette page.</p>';
+        entete(t('Accès refusé'));
+        echo '<h1>' . h(t('Accès refusé')) . '</h1><p>' . h(t('Votre rôle (%s) ne donne pas accès à cette page.', libelle_role($m['role']))) . '</p>';
         pied();
         exit;
     }
@@ -81,18 +81,12 @@ function exiger_acces(?string $droit): array
     return $m;
 }
 
-/** L'administration est ouverte à quiconque a au moins un droit autre qu'« apprendre ». */
-function acces_administration(array $m): bool
-{
-    return count(array_diff(droits_du_role($m['role']), ['apprendre'])) > 0;
-}
-
 function menu_visible(array $m): array
 {
     $menu = [];
     foreach (MENU_ADMIN as $theme => $sections) {
         foreach ($sections as $cle => [$libelle, $page, $droit]) {
-            if ($droit === null || a_le_droit($m, $droit)) $menu[$theme][$cle] = [$libelle, $page];
+            if ($droit === null || a_le_droit($m, $droit)) $menu[t($theme)][$cle] = [t($libelle), $page];
         }
     }
     return $menu;
@@ -105,6 +99,15 @@ function date_fr(?string $date, bool $heure = true): string
     return $t ? date($heure ? 'd/m/Y H:i' : 'd/m/Y', $t) : '—';
 }
 
+/** Lien vers l'autre langue (garde la page et ses paramètres). */
+function lien_langue(): string
+{
+    $autre = langue_courante() === 'fr' ? 'en' : 'fr';
+    $params = array_merge($_GET, ['langue' => $autre]);
+    $libelle = $autre === 'en' ? 'English' : 'Français';
+    return '<a href="?' . h(http_build_query($params)) . '" lang="' . $autre . '" hreflang="' . $autre . '">' . $libelle . '</a>';
+}
+
 function entete(string $titre, string $actif = ''): void
 {
     $m = membre_connecte();
@@ -112,20 +115,20 @@ function entete(string $titre, string $actif = ''): void
     $menu = $m ? menu_visible($m) : [];
     ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= h(langue_courante()) ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= h($titre) ?> · Administration Lexik</title>
+  <title><?= h($titre) ?> · <?= h(t('Administration Lexik')) ?></title>
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admin.css?v=<?= (int) @filemtime(__DIR__ . '/admin.css') ?>">
 </head>
 <body>
 <header class="barre">
-  <a class="marque" href="index.php">Lexik <small>administration</small></a>
+  <a class="marque" href="index.php">Lexik <small><?= h(t('administration')) ?></small></a>
   <?php if ($m): ?>
-  <nav class="menu" aria-label="Administration">
+  <nav class="menu" aria-label="<?= h(t('Administration')) ?>">
     <?php foreach ($menu as $theme => $sections): ?>
       <div class="menu-groupe"><span><?= h($theme) ?></span>
         <?php foreach ($sections as $cle => [$libelle, $page]): ?>
@@ -136,8 +139,9 @@ function entete(string $titre, string $actif = ''): void
   </nav>
   <div class="barre-actions">
     <span><?= h($m['nom']) ?> · <?= h(libelle_role($m['role'])) ?></span>
-    <a href="../">Retour à l’application</a>
-    <form method="post" action="deconnexion.php"><?= champ_csrf() ?><button class="lien">Déconnexion</button></form>
+    <a href="../"><?= h(t('Retour à l’application')) ?></a>
+    <?= lien_langue() ?>
+    <form method="post" action="deconnexion.php"><?= champ_csrf() ?><button class="lien"><?= h(t('Déconnexion')) ?></button></form>
   </div>
   <?php endif; ?>
 </header>
@@ -150,5 +154,5 @@ function entete(string $titre, string $actif = ''): void
 
 function pied(): void
 {
-    echo "</main>\n<footer class=\"version-pied\">Lexik · version " . h(VERSION_APP) . "</footer>\n</body>\n</html>\n";
+    echo "</main>\n<footer class=\"version-pied\">Lexik · " . h(t('version %s', VERSION_APP)) . "</footer>\n</body>\n</html>\n";
 }

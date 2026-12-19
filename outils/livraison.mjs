@@ -33,11 +33,13 @@ const estFichierServeur = (f) =>
   /^(api|admin|includes)\//.test(f) || [".htaccess", "CHANGELOG.md"].includes(f);
 const jamais = (f) => f === "includes/config.php";
 
-const suivis = execSync("git ls-files", { encoding: "utf8" }).split("\n").filter(Boolean);
+// Fichiers suivis par Git, plus les nouveaux fichiers pas encore commités (hors fichiers ignorés).
+const suivis = execSync("git ls-files --cached --others --exclude-standard", { encoding: "utf8" }).split("\n").filter(Boolean);
+const nouveaux = execSync("git ls-files --others --exclude-standard", { encoding: "utf8" }).split("\n").filter(Boolean);
 let fichiersServeur, migrations, appModifiee;
 if (reference) {
   const modifies = execSync(`git diff --name-only --diff-filter=ACMR ${reference} -- .`, { encoding: "utf8" })
-    .split("\n").filter(Boolean);
+    .split("\n").filter(Boolean).concat(nouveaux);
   fichiersServeur = modifies.filter((f) => estFichierServeur(f) && !jamais(f));
   migrations = modifies.filter((f) => /^database\/migration_\d+_.*\.sql$/.test(f));
   appModifiee = modifies.some((f) => f.startsWith("app/") || ["package.json", "vite.config.js"].includes(f));

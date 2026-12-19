@@ -31,16 +31,16 @@ function donnees_requete(): array
 
 function exiger_post_csrf(array $d): void
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') erreur('Méthode non permise.', 405);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') erreur(t('Méthode non permise.'), 405);
     $jeton = (string) ($_SERVER['HTTP_X_CSRF'] ?? ($d['csrf'] ?? ''));
-    if (!csrf_valide($jeton)) erreur('La session a expiré. Rechargez la page et réessayez.', 403);
+    if (!csrf_valide($jeton)) erreur(t('La session a expiré. Rechargez la page et réessayez.'), 403);
 }
 
 function exiger_membre(?string $droit = null): array
 {
     $m = membre_connecte();
-    if (!$m) erreur('Connectez-vous pour continuer.', 401);
-    if ($droit !== null && !a_le_droit($m, $droit)) erreur('Votre rôle ne permet pas cette action.', 403);
+    if (!$m) erreur(t('Connectez-vous pour continuer.'), 401);
+    if ($droit !== null && !a_le_droit($m, $droit)) erreur(t('Votre rôle ne permet pas cette action.'), 403);
     return $m;
 }
 
@@ -54,6 +54,7 @@ function profil_public(array $m): array
         'role' => $m['role'],
         'role_libelle' => libelle_role($m['role']),
         'droits' => droits_du_role($m['role']),
+        'administration' => acces_administration($m),
         'reglages' => [
             'nouvelles_par_jour' => (int) $m['nouvelles_par_jour'],
             'objectif_quotidien' => (int) $m['objectif_quotidien'],
@@ -66,5 +67,5 @@ function profil_public(array $m): array
 set_exception_handler(function (Throwable $e): void {
     error_log('[api] ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['erreur' => 'Erreur du serveur. Réessayez dans un instant.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['erreur' => t('Erreur du serveur. Réessayez dans un instant.')], JSON_UNESCAPED_UNICODE);
 });

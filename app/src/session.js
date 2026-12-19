@@ -11,8 +11,7 @@ export const session = reactive({
   erreur: "",
 });
 
-export const accesAdministration = computed(() =>
-  !!session.membre && session.membre.droits.some((d) => d !== "apprendre"));
+export const accesAdministration = computed(() => !!session.membre?.administration);
 
 export async function chargerSession() {
   try {

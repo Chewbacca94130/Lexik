@@ -8,7 +8,11 @@
 
 ## Langue
 - Olivier écrit en français : répondre en français, simplement, sans jargon.
-- Code, commentaires, messages de commit, CHANGELOG et docs : en français. L'interface est en français.
+- Code, commentaires, messages de commit, CHANGELOG et docs : en français.
+- **L'interface existe en français et en anglais** (bouton FR/EN, témoin `lexik_langue` partagé par l'application et l'administration). Le texte français sert de clé :
+  - Vue : `t("Texte")` (`app/src/i18n.js`), traductions dans `app/src/textes_en.js`, valeurs avec `{0}`.
+  - PHP (API et administration) : `t('Texte')` (`includes/langue.php`), traductions dans `includes/textes_en.php`, valeurs avec `%s`/`%d`.
+  - Tout nouveau texte visible doit avoir sa traduction anglaise. Le CHANGELOG et les LISEZMOI restent en français.
 
 ## Façon de travailler
 - Faire d'abord une première version, puis **marquer les suppositions** (commentaire `SUPPOSITION` dans le code + liste dans la réponse) et les faire confirmer.
@@ -22,6 +26,7 @@
 
 ## Rôles
 - Définis dans `includes/roles.php` (aucune migration pour en ajouter un) : `admin`, `contributeur`, `apprenant`.
+- Tout le monde peut créer ses propres fiches (droit `fiches_perso`) ; le droit `vocabulaire` concerne le vocabulaire commun. L'administration s'ouvre à qui a un droit en plus de `apprendre` et `fiches_perso` (`acces_administration()`).
 - Chaque page d'administration appelle `exiger_acces('<droit>')`, chaque API `exiger_membre('<droit>')`. Le menu de l'administration se filtre tout seul selon les droits.
 - Il doit toujours rester au moins un administrateur actif.
 
@@ -47,4 +52,4 @@
 ## Vérifications avant de livrer
 - `npm run build` sans erreur, `php -l` sur les PHP modifiés.
 - Tester les parcours sur une base MySQL locale (installation, invitation, connexion, droits de chaque rôle).
-- Ouvrir la page à 390 px de large : pas de défilement horizontal.
+- Ouvrir la page à 390 px de large : pas de défilement horizontal, en français et en anglais.
