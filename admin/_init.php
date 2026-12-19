@@ -118,7 +118,7 @@ function entete(string $titre, string $actif = ''): void
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title><?= h($titre) ?> · Administration Lexik</title>
-  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admin.css?v=<?= (int) @filemtime(__DIR__ . '/admin.css') ?>">
 </head>
 <body>

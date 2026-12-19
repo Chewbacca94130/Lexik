@@ -2,7 +2,7 @@
 
 Application familiale pour apprendre le vocabulaire et les expressions idiomatiques anglaises, à son rythme, avec révision espacée.
 
-- **Pile** : HTML, CSS et JavaScript sans outil de build ; API et administration en PHP 8.1+ ; base MySQL. Conçu pour l'hébergement mutualisé OVH.
+- **Pile** : application Vue 3 (construite avec Vite) ; API et administration en PHP 8.1+ ; base MySQL. Conçu pour l'hébergement mutualisé OVH : seuls les fichiers construits sont téléversés, aucun Node.js n'est nécessaire sur le serveur.
 - **Rôles** : administrateur, contributeur, apprenant (voir `includes/roles.php`).
 - **Historique** : `CHANGELOG.md` (aussi affiché dans Administration → Nouveautés).
 - **Conventions et déploiement** : `CLAUDE.md`.
@@ -10,12 +10,13 @@ Application familiale pour apprendre le vocabulaire et les expressions idiomatiq
 ## Organisation
 
 ```
-index.html, css/, js/, images/   Application (écrans des membres)
+app/                             Application Vue (écrans des membres) → construite dans dist/
 api/                             API JSON utilisée par l'application
 admin/                           Administration (pages PHP), filtrée selon le rôle
 includes/                        Code partagé (base, session, rôles, statistiques, score de transparence) — protégé par .htaccess
 database/                        schema.sql (installation), donnees_initiales.sql (dictionnaire), migrations
-outils/                          Scripts de préparation (ex. conversion du dictionnaire de la V1)
+outils/                          Scripts : conversion du dictionnaire de la V1, préparation des livraisons
+livraisons/                      LISEZMOI de chaque version (ordre des étapes de mise en ligne)
 ```
 
 ## Installer une nouvelle copie
@@ -23,11 +24,15 @@ outils/                          Scripts de préparation (ex. conversion du dict
 1. Créer une base MySQL (utf8mb4) chez OVH.
 2. Dans phpMyAdmin, importer `database/schema.sql`, puis `database/donnees_initiales.sql`.
 3. Copier `includes/config.exemple.php` en `includes/config.php` et le remplir.
-4. Téléverser les fichiers par FTP, ouvrir le site en HTTPS et créer le compte administrateur.
+4. Téléverser le contenu du dossier `site/` d'une livraison par FTP, ouvrir le site en HTTPS et créer le compte administrateur.
 
 ## Essayer sur un ordinateur
 
-Avec PHP 8.1+ et MySQL ou MariaDB installés : importer les deux fichiers SQL dans une base locale, remplir `includes/config.php`, puis lancer `php -S localhost:8080` à la racine et ouvrir http://localhost:8080.
+Avec Node.js 22, PHP 8.1+ et MySQL ou MariaDB installés : importer les deux fichiers SQL dans une base locale, remplir `includes/config.php`, lancer `npm install`, puis dans deux terminaux `php -S localhost:8080` et `npm run dev`, et ouvrir http://localhost:5173.
+
+## Préparer une livraison
+
+`npm run livraison -- 0.2 main` construit l'application et rassemble dans `a-envoyer-0.2/` (et une archive .zip) les fichiers à téléverser, les migrations, le CHANGELOG et le LISEZMOI de la version.
 
 ## Regénérer le dictionnaire de départ
 

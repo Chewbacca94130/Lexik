@@ -1,10 +1,6 @@
-// Appels à l'API PHP (dossier api/). Le jeton CSRF est renvoyé par chaque réponse d'authentification.
+// Appels à l'API PHP (dossier api/). Le jeton CSRF est mis à jour par chaque réponse qui en contient un.
 
 let jetonCsrf = "";
-
-export function definirCsrf(jeton) {
-  if (jeton) jetonCsrf = jeton;
-}
 
 async function appeler(url, options = {}) {
   let reponse;
@@ -20,18 +16,15 @@ async function appeler(url, options = {}) {
     erreur.statut = reponse.status;
     throw erreur;
   }
-  if (donnees.csrf) definirCsrf(donnees.csrf);
+  if (donnees.csrf) jetonCsrf = donnees.csrf;
   return donnees;
 }
 
-export function lire(chemin) {
-  return appeler(chemin);
-}
+export const lire = (chemin) => appeler(chemin);
 
-export function envoyer(chemin, corps) {
-  return appeler(chemin, {
+export const envoyer = (chemin, corps) =>
+  appeler(chemin, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRF": jetonCsrf },
     body: JSON.stringify(corps),
   });
-}

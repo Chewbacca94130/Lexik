@@ -16,7 +16,7 @@ function creer_invitation(int $parId, string $role, string $courriel = ''): stri
     $jeton = bin2hex(random_bytes(24));
     db()->prepare('INSERT INTO invitations (jeton_hash, courriel, role, cree_par, expire_le) VALUES (?, ?, ?, ?, NOW() + INTERVAL ' . JOURS_INVITATION . ' DAY)')
         ->execute([hash('sha256', $jeton), $courriel, $role, $parId]);
-    return url_site() . '?invitation=' . $jeton;
+    return url_site() . '#/invitation/' . $jeton;
 }
 
 function url_site(): string

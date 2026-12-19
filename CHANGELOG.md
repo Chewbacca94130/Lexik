@@ -12,9 +12,10 @@ Première version de la nouvelle application. Elle pose les fondations ; les ré
 - **Statistiques d'utilisation** (Administration → Analyse) : membres actifs, connexions, jours d'utilisation par membre, appareils, écrans les plus ouverts et journal des derniers événements, sur 7 jours à 12 mois. Aucune adresse IP n'est conservée.
 - **Nouveautés** (Administration → Analyse) : ce journal des versions, consultable dans l'application.
 - **Accueil** : nombre de fiches à apprendre (hors mots trop évidents) et liste des paquets.
+- **Application construite avec Vue**, un outil moderne qui facilitera l'ajout des écrans de révision. Rien à installer sur le serveur : le paquet de livraison contient l'application déjà prête.
 
 ### Pour la mise en ligne
 - Nouvelle installation : créer la base MySQL dans l'espace client OVH, puis importer `database/schema.sql` et ensuite `database/donnees_initiales.sql` dans phpMyAdmin.
 - Copier `includes/config.exemple.php` en `includes/config.php` et le remplir (accès à la base, adresse du site).
-- Téléverser tout le dossier `site/` du paquet de livraison (premier envoi : tous les fichiers sont nouveaux).
+- Téléverser tout le dossier `site/` du paquet de livraison (premier envoi : tous les fichiers sont nouveaux, dont `index.html`, `icon.svg` et le dossier `assets/`).
 - Ouvrir l'adresse du site et créer le compte administrateur.
