@@ -192,6 +192,34 @@ function construire_seance(array $m): array
     return $seance;
 }
 
+/**
+ * Séance « mes mots ratés » : les fiches ratées ces 30 derniers jours, même si leur révision n'est pas encore due.
+ * SUPPOSITION : 20 fiches au plus, les plus ratées d'abord.
+ */
+function construire_seance_rates(array $m): array
+{
+    $st = db()->prepare(
+        "SELECT r.fiche_id, COUNT(*) AS erreurs FROM lexik_revisions r
+         JOIN lexik_fiches f ON f.id = r.fiche_id AND f.actif = 1
+         JOIN lexik_paquets p ON p.id = f.paquet_id AND (p.proprietaire_id IS NULL OR p.partage = 1 OR p.proprietaire_id = ?)
+         LEFT JOIN lexik_progression pr ON pr.fiche_id = f.id AND pr.utilisateur_id = r.utilisateur_id
+         WHERE r.utilisateur_id = ? AND r.juste = 0 AND r.exercice <> 'decouverte' AND r.cree_le >= NOW() - INTERVAL 30 DAY
+           AND (pr.etat IS NULL OR pr.etat NOT IN ('connue', 'suspendue'))
+         GROUP BY r.fiche_id ORDER BY erreurs DESC, MAX(r.cree_le) DESC LIMIT 20"
+    );
+    $st->execute([$m['id'], $m['id']]);
+    $ids = array_map('intval', array_column($st->fetchAll(), 'fiche_id'));
+    $fiches = fiches_pour_seance($ids);
+    $seance = [];
+    foreach ($ids as $idFiche) {
+        $f = $fiches[$idFiche] ?? null;
+        if (!$f) continue;
+        $p = progression((int) $m['id'], $idFiche);
+        $seance[] = $f + ['etat' => $p['etat'] ?? 'apprentissage', 'repetitions' => (int) ($p['repetitions'] ?? 0), 'leurres' => leurres($f)];
+    }
+    return $seance;
+}
+
 /** Ligne de progression du membre pour une fiche (ou null). */
 function progression(int $idMembre, int $idFiche): ?array
 {

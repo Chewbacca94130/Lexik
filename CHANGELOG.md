@@ -1,6 +1,27 @@
 # Journal des versions — Lexik
 
-## Version 0.3 (en préparation, 19 décembre 2026) : séances de révision avec répétition espacée
+## Version 0.4 (en préparation, 19 décembre 2026) : écran de progression
+
+Chacun voit où il en est et ce qui l'attend.
+
+- **Nouvel écran Progression** (lien en haut de l'application, et bouton *Ma progression* sur l'accueil).
+- **Série de jours** : nombre de jours de suite avec au moins une réponse, et le record. Si rien n'a encore été fait aujourd'hui, un rappel invite à réviser pour garder la série.
+- **Où j'en suis** : pour l'ensemble et pour chaque paquet étudié, une barre montre les fiches pas encore vues, en cours, maîtrisées (retenues plus de 21 jours) et déjà connues.
+- **Révisions des 7 prochains jours** : combien de fiches reviendront chaque jour (aujourd'hui inclut le retard).
+- **Calendrier d'activité** sur 12 semaines : une case par jour, plus foncée quand on a beaucoup révisé.
+- **Taux de bonnes réponses** sur 30 jours et nombre de fiches maîtrisées.
+- **Mes mots les plus ratés** : les 10 fiches les plus ratées sur 30 jours, et le bouton **Réviser mes mots ratés**, qui lance une séance avec ces fiches même si leur date de révision n'est pas encore arrivée (aussi accessible depuis l'accueil).
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/progression.php` (**nouveau**), `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.3 (19 décembre 2026) : séances de révision avec répétition espacée
 
 Lexik devient un vrai outil d'apprentissage : chaque membre a sa séance du jour, à son rythme.
 

@@ -37,7 +37,8 @@ onMounted(async () => {
         </div>
         <div class="barre-actions">
           <RouterLink v-if="resume.aujourdhui.revisions || resume.aujourdhui.nouvelles" class="bouton" :to="{ name: 'revision' }">{{ t("Commencer la séance") }}</RouterLink>
-          <RouterLink class="bouton secondaire" :to="{ name: 'vocabulaire' }">{{ t("Parcourir le vocabulaire") }}</RouterLink>
+          <RouterLink class="bouton secondaire" :to="{ name: 'revision', query: { mode: 'rates' } }">{{ t("Réviser mes mots ratés") }}</RouterLink>
+          <RouterLink class="bouton secondaire" :to="{ name: 'progression' }">{{ t("Ma progression") }}</RouterLink>
         </div>
       </div>
       <div class="tuiles">

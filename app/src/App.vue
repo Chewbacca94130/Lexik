@@ -23,6 +23,7 @@ async function seDeconnecter() {
     <nav class="entete-actions">
       <template v-if="session.membre">
         <RouterLink :to="{ name: 'revision' }">{{ t("Réviser") }}</RouterLink>
+        <RouterLink :to="{ name: 'progression' }">{{ t("Progression") }}</RouterLink>
         <RouterLink :to="{ name: 'vocabulaire' }">{{ t("Vocabulaire") }}</RouterLink>
         <RouterLink :to="{ name: 'reglages' }">{{ t("Réglages") }}</RouterLink>
         <span>{{ session.membre.nom }} · {{ session.membre.role_libelle }}</span>
@@ -38,7 +39,7 @@ async function seDeconnecter() {
   <main class="app" aria-live="polite">
     <p v-if="session.erreur" class="message-erreur">{{ session.erreur }}</p>
     <p v-else-if="!session.charge" class="chargement">{{ t("Chargement…") }}</p>
-    <RouterView v-else />
+    <RouterView v-else :key="$route.fullPath" />
   </main>
 
   <footer class="pied">Lexik · {{ t("version {0}", session.version || "…") }}</footer>
