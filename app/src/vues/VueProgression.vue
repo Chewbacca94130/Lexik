@@ -107,12 +107,12 @@ onMounted(async () => {
       <h2>{{ t("Mon activité (12 semaines)") }}</h2>
       <div class="calendrier" role="img" :aria-label="t('{0} jours avec des révisions sur les 12 dernières semaines', joursActifs)">
         <div v-for="(s, i) in semaines" :key="i" class="semaine">
-          <span v-for="(j, k) in s" :key="k" :class="j ? 'case niveau-' + niveau(j.reponses) : 'case vide'"
+          <span v-for="(j, k) in s" :key="k" :class="j ? 'jour-activite niveau-' + niveau(j.reponses) : 'jour-activite vide'"
                 :title="j ? dateCourte(j.jour, { day: 'numeric', month: 'long' }) + ' : ' + t('{0} réponses', j.reponses) : ''"></span>
         </div>
       </div>
       <p class="legende-calendrier aide">
-        {{ t("Moins") }} <span class="case niveau-0"></span><span class="case niveau-1"></span><span class="case niveau-2"></span><span class="case niveau-3"></span><span class="case niveau-4"></span> {{ t("Plus") }}
+        {{ t("Moins") }} <span class="jour-activite niveau-0"></span><span class="jour-activite niveau-1"></span><span class="jour-activite niveau-2"></span><span class="jour-activite niveau-3"></span><span class="jour-activite niveau-4"></span> {{ t("Plus") }}
         · {{ t("{0} jours avec des révisions", joursActifs) }}
       </p>
 

@@ -142,14 +142,14 @@ label.etude { margin: .5rem 0; }
 .jour-prevision .date { font-size: .78rem; color: var(--doux); white-space: nowrap; }
 .calendrier { display: flex; gap: 3px; overflow-x: auto; background: var(--carte); border: 1px solid var(--ligne); border-radius: 12px; padding: .8rem; }
 .semaine { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
-.case { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
-.case.vide { background: transparent; }
+.jour-activite { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.jour-activite.vide { background: transparent; }
 .niveau-0 { background: #edf0f6; }
 .niveau-1 { background: #c6d3f6; }
 .niveau-2 { background: #8ea7eb; }
 .niveau-3 { background: #4a70d9; }
 .niveau-4 { background: #1f3d9a; }
 .legende-calendrier { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
-.legende-calendrier .case { width: 12px; height: 12px; }
+.legende-calendrier .jour-activite { width: 12px; height: 12px; }
 .mode-rates { display: inline-block; margin: 0 0 .5rem; background: #f3e8d2; }
-@media (max-width: 420px) { .case { width: 11px; height: 11px; } .calendrier, .semaine { gap: 2px; } }
+@media (max-width: 420px) { .jour-activite { width: 11px; height: 11px; } .calendrier, .semaine { gap: 2px; } }

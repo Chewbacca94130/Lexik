@@ -1,5 +1,17 @@
 # Journal des versions — Lexik
 
+## Version 0.42 (en préparation, 19 décembre 2026) : correction des cases à cocher
+
+- **Cases à cocher lisibles** : depuis la 0.4, le texte à côté des cases (*J'étudie ce paquet*, *Afficher les mots trop évidents*, *Rester connecté sur cet appareil*…) était écrasé dans une colonne très étroite, un mot par ligne. Il s'affiche de nouveau normalement.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas (celle de la 0.41 doit déjà avoir été lancée).
+- Téléverser depuis `site/` :
+  - `index.html`, `icon.svg` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
 ## Version 0.41 (en préparation, 19 décembre 2026) : 4 200 mots et expressions par thème
 
 Le vocabulaire du livre thématique d'Olivier entre dans Lexik.
