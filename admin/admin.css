@@ -57,3 +57,6 @@ form.en-ligne { display: inline-flex; gap: .4rem; align-items: center; margin: 0
 .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 10px; padding: .75rem 1rem; margin-bottom: .75rem; }
 .carte summary { font-weight: 600; cursor: pointer; }
 code { background: #eef1f8; padding: 0 .3rem; border-radius: 4px; }
+.formulaire { display: flex; flex-direction: column; gap: .6rem; max-width: 520px; margin: .5rem 0 1rem; }
+.formulaire label { display: flex; flex-direction: column; gap: .25rem; }
+.formulaire label.case { flex-direction: row; align-items: center; gap: .5rem; }

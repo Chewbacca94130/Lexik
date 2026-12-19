@@ -1,6 +1,28 @@
 # Journal des versions — Lexik
 
-## Version 0.4 (en préparation, 19 décembre 2026) : écran de progression
+## Version 0.5 (en préparation, 19 décembre 2026) : l'IA aide à remplir les fiches
+
+Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose maintenant le contenu, et chacun relit avant d'enregistrer.
+
+- **Bouton « ✨ Suggérer avec l'IA »** dans l'écran de création et de modification d'une fiche. On tape le mot ou l'expression en anglais, et l'IA propose la traduction, le type (idiome, verbe à particule, faux ami…), le sens mot à mot et le vrai sens, l'équivalent français, le registre, l'accent, le niveau (A1 à C2), la prononciation, un thème et deux ou trois exemples traduits.
+- **Rien n'est écrasé** : l'IA ne remplit que les champs encore vides. Si l'orthographe tapée semble fausse, elle le signale (« Orthographe proposée par l'IA : … ») sans la changer.
+- **Toujours relire** : la fiche n'est enregistrée que quand on clique sur *Enregistrer*, après correction si besoin.
+- **Dépenses sous contrôle** : nouvelle page Administration → Réglages → **Aide de l'IA**, où l'administrateur active ou coupe le bouton, choisit le modèle (Opus 5.5 par défaut, Sonnet 5.5 ou Haiku 5.5 moins chers) et fixe un **plafond mensuel** (2 $ US par défaut, soit environ 200 suggestions avec Opus). Une fois le plafond atteint, plus de suggestion jusqu'au 1er du mois suivant. Chaque membre est aussi limité à 50 suggestions par jour.
+- **Suivi** : la même page montre ce qui a été dépensé ce mois-ci, par membre et par mois (coût estimé d'après les jetons). Les suggestions apparaissent aussi dans les statistiques d'utilisation.
+- **Désactivée tant qu'aucune clé n'est configurée** : sans clé, le bouton n'apparaît pas. La clé reste sur le serveur, elle n'est jamais envoyée au navigateur.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas (la table `lexik_ia_consommation` existe depuis la 0.1).
+- Pour activer l'IA : ajouter la clé de l'API Claude dans `includes/config.php` du serveur (ligne `'cle_api_claude' => '...'`), voir le LISEZMOI.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/ia.php` (**nouveau**), `api/_boot.php` ;
+  - `admin/ia.php` (**nouveau**), `admin/_init.php`, `admin/admin.css` ;
+  - `includes/ia.php` (**nouveau**), `includes/activite.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas écraser `includes/config.php` : le modifier sur le serveur, à la main.
+
+## Version 0.4 (19 décembre 2026) : écran de progression
 
 Chacun voit où il en est et ce qui l'attend.
 

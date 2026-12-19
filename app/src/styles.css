@@ -153,3 +153,6 @@ label.etude { margin: .5rem 0; }
 .legende-calendrier .case { width: 12px; height: 12px; }
 .mode-rates { display: inline-block; margin: 0 0 .5rem; background: #f3e8d2; }
 @media (max-width: 420px) { .case { width: 11px; height: 11px; } .calendrier, .semaine { gap: 2px; } }
+
+/* Version 0.5 : aide de l'IA */
+.aide-ia { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }

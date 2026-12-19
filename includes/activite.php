@@ -26,6 +26,7 @@ const TYPES_ACTIVITE = [
     'seance_terminee'  => 'Séance de révision terminée',
     'fiche_connue'     => 'Fiche marquée « Je connais déjà »',
     'fiche_reprise'    => 'Fiche reprise en révision',
+    'ia_suggestion'    => 'Suggestion de l’IA',
     'reglages'         => 'Réglages modifiés',
 ];
 

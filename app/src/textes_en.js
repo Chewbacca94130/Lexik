@@ -214,4 +214,9 @@ export default {
   "En cours": "In progress",
   "Maîtrisées": "Mastered",
   "Déjà connues": "Already known",
+  "Tapez d’abord le mot ou l’expression en anglais.": "First type the English word or expression.",
+  "Orthographe proposée par l’IA : {0}": "Spelling suggested by the AI: {0}",
+  "Fiche remplie par l’IA : relisez-la avant d’enregistrer.": "Card filled in by the AI: review it before saving.",
+  "L’IA réfléchit…": "The AI is thinking…",
+  "✨ Suggérer avec l’IA": "✨ Suggest with AI",
 };

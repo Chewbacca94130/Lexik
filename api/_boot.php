@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/version.php';
+require_once __DIR__ . '/../includes/ia.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -55,6 +56,7 @@ function profil_public(array $m): array
         'role_libelle' => libelle_role($m['role']),
         'droits' => droits_du_role($m['role']),
         'administration' => acces_administration($m),
+        'ia' => ia_active(),
         'reglages' => [
             'nouvelles_par_jour' => (int) $m['nouvelles_par_jour'],
             'objectif_quotidien' => (int) $m['objectif_quotidien'],

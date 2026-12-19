@@ -3,6 +3,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { lire, envoyer } from "../api.js";
+import { session } from "../session.js";
 import { t } from "../i18n.js";
 import { TYPES, REGISTRES, VARIANTES, NIVEAUX, MAX_EXEMPLES } from "../libelles.js";
 
@@ -46,6 +47,39 @@ onMounted(async () => {
 });
 
 const plusDeChamps = ref(false);
+
+// Aide de l'IA : remplit les champs encore vides (ce que le membre a déjà tapé est gardé).
+const iaDisponible = computed(() => !!session.membre?.ia);
+const iaEnCours = ref(false);
+const iaMessage = ref("");
+async function suggerer() {
+  if (!fiche.value.terme.trim()) { erreur.value = t("Tapez d’abord le mot ou l’expression en anglais."); return; }
+  iaEnCours.value = true;
+  iaMessage.value = "";
+  erreur.value = "";
+  try {
+    const r = await envoyer("api/ia.php", { action: "suggerer", terme: fiche.value.terme, traduction: fiche.value.traduction });
+    const s = r.fiche;
+    const f = fiche.value;
+    for (const champ of ["traduction", "sens_litteral", "sens_reel", "equivalent", "phonetique", "notes", "categorie"]) {
+      if (!String(f[champ] || "").trim() && s[champ]) f[champ] = s[champ];
+    }
+    // Listes de choix : on prend la proposition tant qu'elles sont à leur valeur par défaut.
+    if (f.type === "mot") f.type = s.type;
+    if (f.registre === "courant") f.registre = s.registre;
+    if (f.variante === "les_deux") f.variante = s.variante;
+    if (!f.niveau) f.niveau = s.niveau;
+    if (s.terme && s.terme.toLowerCase() !== f.terme.toLowerCase()) iaMessage.value = t("Orthographe proposée par l’IA : {0}", s.terme);
+    const vides = f.exemples.filter((e) => e.phrase.trim()).length === 0;
+    if (vides && s.exemples.length) f.exemples = s.exemples.map((e) => ({ ...e }));
+    plusDeChamps.value = true;
+    iaMessage.value = (iaMessage.value ? iaMessage.value + " " : "") + t("Fiche remplie par l’IA : relisez-la avant d’enregistrer.");
+  } catch (e) {
+    erreur.value = e.message;
+  } finally {
+    iaEnCours.value = false;
+  }
+}
 
 function ajouterExemple() {
   if (fiche.value.exemples.length < MAX_EXEMPLES) fiche.value.exemples.push({ phrase: "", traduction: "" });
@@ -97,6 +131,10 @@ function retour() {
       <label>{{ t("En anglais") }}<input v-model="fiche.terme" lang="en" maxlength="190" required :placeholder="t('ex. to break the ice')"></label>
       <label>{{ t("En français") }}<input v-model="fiche.traduction" maxlength="255" required :placeholder="t('ex. briser la glace')"></label>
       <p class="aide">{{ t("Plusieurs sens ? Séparez-les par « / ».") }}</p>
+      <div v-if="iaDisponible" class="aide-ia">
+        <button type="button" class="secondaire" :disabled="iaEnCours" @click="suggerer">{{ iaEnCours ? t("L’IA réfléchit…") : t("✨ Suggérer avec l’IA") }}</button>
+        <p v-if="iaMessage" class="message-ok">{{ iaMessage }}</p>
+      </div>
 
       <div class="deux-colonnes">
         <label>{{ t("Type") }}

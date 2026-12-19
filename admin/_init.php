@@ -26,6 +26,9 @@ const MENU_ADMIN = [
         'statistiques' => ['Statistiques d’utilisation', 'statistiques.php', 'statistiques'],
         'nouveautes'   => ['Nouveautés', 'nouveautes.php', null],
     ],
+    'Réglages' => [
+        'ia' => ['Aide de l’IA', 'ia.php', 'reglages'],
+    ],
 ];
 
 function h(?string $v): string
