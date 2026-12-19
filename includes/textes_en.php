@@ -181,4 +181,8 @@ return [
     'Vous ne pouvez pas modifier cette fiche.' => 'You can’t edit this card.',
     'Votre rôle ne permet pas de créer un paquet commun.' => 'Your role doesn’t allow creating a shared deck.',
     'Le paquet contient encore des fiches : supprimez-les ou déplacez-les d’abord.' => 'The deck still contains cards: delete or move them first.',
+    'Note invalide.' => 'Invalid rating.',
+    'Séance de révision terminée' => 'Review session completed',
+    'Fiche marquée « Je connais déjà »' => 'Card marked “I already know it”',
+    'Fiche reprise en révision' => 'Card put back in reviews',
 ];

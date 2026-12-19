@@ -23,6 +23,9 @@ const TYPES_ACTIVITE = [
     'paquet_cree'      => 'Paquet créé',
     'paquet_modifie'   => 'Paquet modifié',
     'paquet_supprime'  => 'Paquet supprimé',
+    'seance_terminee'  => 'Séance de révision terminée',
+    'fiche_connue'     => 'Fiche marquée « Je connais déjà »',
+    'fiche_reprise'    => 'Fiche reprise en révision',
     'reglages'         => 'Réglages modifiés',
 ];
 

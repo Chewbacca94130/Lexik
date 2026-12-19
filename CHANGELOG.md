@@ -1,6 +1,31 @@
 # Journal des versions — Lexik
 
-## Version 0.2 (en préparation, 19 décembre 2026) : créer et modifier les fiches et les paquets
+## Version 0.3 (en préparation, 19 décembre 2026) : séances de révision avec répétition espacée
+
+Lexik devient un vrai outil d'apprentissage : chaque membre a sa séance du jour, à son rythme.
+
+- **Séance du jour** : l'accueil affiche « 12 révisions et 5 nouvelles fiches », avec le bouton *Commencer la séance* et une barre d'objectif quotidien. Le lien *Réviser* en haut de l'application y mène aussi. Les révisions en retard passent d'abord, puis les nouvelles fiches.
+- **Nouvelles fiches** : d'abord une découverte de la fiche complète (traduction, sens, exemples), avec *Continuer* ou *Je connais déjà*. Quelques fiches plus loin, un QCM vérifie qu'elle est retenue.
+- **Exercices selon le stade** : QCM à 4 choix pendant l'apprentissage, puis en révision une alternance entre traduire en français, traduire en anglais et compléter une phrase d'exemple (phrase à trous). Les petites fautes de frappe sont tolérées (« Presque ! »), les accents, les majuscules, « to » et les articles ne sont pas exigés.
+- **Note après chaque réponse** : *À revoir*, *Difficile*, *Bien* ou *Facile*. La note proposée dépend de la réponse (une erreur propose *À revoir*). Sur ordinateur, les touches 1 à 4 et Entrée vont plus vite. Une fiche ratée revient un peu plus loin dans la même séance.
+- **Répétition espacée (FSRS)**, l'algorithme moderne d'Anki : chaque réponse calcule la prochaine date de révision de la fiche, pour chaque membre. Une fiche bien sue revient dans quelques jours, puis de plus en plus tard ; une fiche oubliée revient vite.
+- **Bilan de fin de séance** : nombre de réponses, pourcentage de bonnes réponses, nouvelles fiches découvertes et durée.
+- **Prononciation** : un bouton 🔊 fait entendre le mot ou l'exemple en anglais (voix du navigateur, gratuite), avec l'accent britannique ou américain choisi.
+- **Mes réglages** (lien *Réglages*) : nouvelles fiches par jour (10 par défaut), objectif quotidien, accent, et réviser ou non les mots trop évidents.
+- **Choisir ses paquets** : dans un paquet, la case *J'étudie ce paquet* décide si ses fiches arrivent dans les séances. Au départ, chacun étudie tous les paquets communs et ses propres paquets.
+- **Ma progression sur une fiche** : l'écran d'une fiche indique où on en est (pas encore étudiée, en révision…), la date de la prochaine révision, et propose *Je connais déjà* (la fiche sort de ses révisions, pas de celles des autres) ou *Remettre dans mes révisions*. Dans un paquet, les fiches en cours et connues sont signalées.
+- **Statistiques** : les fins de séance (nombre de réponses et de bonnes réponses), les fiches marquées « Je connais déjà » et les réglages apparaissent dans le journal.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/revision.php` et `api/reglages.php` (**nouveaux**), `api/accueil.php`, `api/vocabulaire.php` ;
+  - `includes/fsrs.php` et `includes/revision.php` (**nouveaux**), `includes/activite.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.2 (19 décembre 2026) : créer et modifier les fiches et les paquets
 
 Chacun peut maintenant enrichir le vocabulaire depuis l'application, sur ordinateur comme sur téléphone.
 

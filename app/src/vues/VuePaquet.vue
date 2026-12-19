@@ -61,6 +61,16 @@ async function enregistrer() {
   }
 }
 
+async function basculerEtude() {
+  const p = donnees.value.paquet;
+  try {
+    const r = await envoyer("api/revision.php", { action: "etudier", paquet_id: p.id, etudier: !p.etudie });
+    p.etudie = r.etudie;
+  } catch (e) {
+    erreur.value = e.message;
+  }
+}
+
 async function supprimer() {
   enCours.value = true;
   erreurEdition.value = "";
@@ -89,6 +99,8 @@ watch(() => props.id, charger, { immediate: true });
         <template v-else-if="donnees.paquet.a_moi">{{ donnees.paquet.partage ? t("Votre paquet personnel, visible par la famille.") : t("Votre paquet personnel, visible par vous seul.") }}</template>
         <template v-else>{{ t("Paquet personnel de {0}.", donnees.paquet.proprietaire_nom) }}</template>
       </p>
+
+      <label class="case etude"><input type="checkbox" :checked="donnees.paquet.etudie" @change="basculerEtude"> {{ t("J’étudie ce paquet (ses fiches arrivent dans mes séances de révision)") }}</label>
 
       <div v-if="donnees.paquet.modifiable" class="barre-actions">
         <RouterLink class="bouton" :to="{ name: 'nouvelle-fiche', params: { paquet: donnees.paquet.id } }">{{ t("Ajouter une fiche") }}</RouterLink>
@@ -131,6 +143,8 @@ watch(() => props.id, charger, { immediate: true });
             <template v-if="f.type !== 'mot'">{{ t(TYPES[f.type] || f.type) }}</template>
             <template v-if="f.exemples"> · {{ t("{0} ex.", f.exemples) }}</template>
             <template v-if="f.evidente"> · {{ t("trop évident") }}</template>
+            <template v-if="f.etat === 'connue'"> · {{ t("connue") }}</template>
+            <template v-else-if="f.etat !== 'nouvelle'"> · {{ t("en cours d’apprentissage") }}</template>
           </small>
         </li>
       </ul>

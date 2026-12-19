@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Résumé affiché sur l'écran d'accueil du membre connecté.
 
 require __DIR__ . '/_boot.php';
-require_once __DIR__ . '/../includes/transparence.php';
+require_once __DIR__ . '/../includes/revision.php';
 
 $m = exiger_membre('apprendre');
 $pdo = db();
@@ -33,4 +33,5 @@ repondre([
     'paquets' => $liste,
     'total_fiches' => array_sum(array_column($liste, 'fiches')),
     'total_evidentes' => array_sum(array_column($liste, 'evidentes')),
+    'aujourdhui' => resume_du_jour($m) + ['objectif' => (int) $m['objectif_quotidien']],
 ]);

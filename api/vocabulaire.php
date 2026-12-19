@@ -8,7 +8,7 @@ declare(strict_types=1);
 //   POST action=paquet_enregistrer | paquet_supprimer | fiche_enregistrer | fiche_supprimer
 
 require __DIR__ . '/_boot.php';
-require_once __DIR__ . '/../includes/vocabulaire.php';
+require_once __DIR__ . '/../includes/revision.php';
 
 $m = exiger_membre('apprendre');
 $pdo = db();
@@ -90,7 +90,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'evidente' => fiche_trop_evidente($f, $seuil),
         ], $st->fetchAll());
         journaliser((int) $m['id'], 'page', 'paquet');
-        repondre(['paquet' => paquet_public($m, $p), 'fiches' => $fiches]);
+        // État de chaque fiche pour le membre (nouvelle, en cours, connue…).
+        $st = $pdo->prepare('SELECT pr.fiche_id, pr.etat FROM lexik_progression pr JOIN lexik_fiches f ON f.id = pr.fiche_id
+                             WHERE pr.utilisateur_id = ? AND f.paquet_id = ?');
+        $st->execute([$m['id'], $p['id']]);
+        $etats = array_column($st->fetchAll(), 'etat', 'fiche_id');
+        foreach ($fiches as &$f) $f['etat'] = $etats[$f['id']] ?? 'nouvelle';
+        unset($f);
+        repondre([
+            'paquet' => paquet_public($m, $p) + ['etudie' => in_array((int) $p['id'], paquets_etudies($m), true)],
+            'fiches' => $fiches,
+        ]);
     }
 
     if ($action === 'fiche') {
@@ -104,6 +114,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $fiche['exemples'] = $st->fetchAll();
         $fiche['evidente'] = fiche_trop_evidente($f);
         $fiche['transparence'] = $f['transparence'] === null ? null : (int) $f['transparence'];
+        $pr = progression((int) $m['id'], (int) $f['id']);
+        $fiche['progression'] = [
+            'etat' => $pr['etat'] ?? 'nouvelle',
+            'prochaine_le' => $pr['prochaine_le'] ?? null,
+            'repetitions' => (int) ($pr['repetitions'] ?? 0),
+            'oublis' => (int) ($pr['oublis'] ?? 0),
+        ];
         repondre(['fiche' => $fiche, 'paquet' => paquet_public($m, $p)]);
     }
 
