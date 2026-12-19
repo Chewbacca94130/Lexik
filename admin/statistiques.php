@@ -21,24 +21,24 @@ $totaux = lignes("SELECT
     SUM(a.type = 'connexion') AS connexions,
     COUNT(DISTINCT CASE WHEN a.type = 'page' THEN CONCAT(a.utilisateur_id, '-', DATE(a.cree_le)) END) AS jours_utilisation,
     SUM(a.type = 'connexion_echec') AS echecs
-  FROM activite a WHERE $depuis")[0];
-$revisions = (int) (lignes("SELECT COUNT(*) n FROM revisions a WHERE $depuis")[0]['n'] ?? 0);
+  FROM lexik_activite a WHERE $depuis")[0];
+$revisions = (int) (lignes("SELECT COUNT(*) n FROM lexik_revisions a WHERE $depuis")[0]['n'] ?? 0);
 
 $parMembre = lignes("SELECT u.nom, u.role,
     SUM(a.type = 'connexion') AS connexions,
     COUNT(DISTINCT DATE(a.cree_le)) AS jours,
     MAX(a.cree_le) AS dernier,
-    (SELECT COUNT(*) FROM revisions r WHERE r.utilisateur_id = u.id AND r.cree_le >= CURDATE() - INTERVAL " . ($jours - 1) . " DAY) AS reponses
-  FROM utilisateurs u LEFT JOIN activite a ON a.utilisateur_id = u.id AND $depuis
+    (SELECT COUNT(*) FROM lexik_revisions r WHERE r.utilisateur_id = u.id AND r.cree_le >= CURDATE() - INTERVAL " . ($jours - 1) . " DAY) AS reponses
+  FROM lexik_utilisateurs u LEFT JOIN lexik_activite a ON a.utilisateur_id = u.id AND $depuis
   WHERE u.actif = 1 GROUP BY u.id ORDER BY jours DESC, u.nom");
 
 $parJour = lignes("SELECT DATE(a.cree_le) AS jour, COUNT(DISTINCT a.utilisateur_id) AS membres, COUNT(*) AS evenements
-  FROM activite a WHERE $depuis AND a.utilisateur_id IS NOT NULL GROUP BY jour ORDER BY jour");
+  FROM lexik_activite a WHERE $depuis AND a.utilisateur_id IS NOT NULL GROUP BY jour ORDER BY jour");
 $maxJour = max([1, ...array_map(fn($j) => (int) $j['membres'], $parJour)]);
 
-$appareils = lignes("SELECT a.appareil, COUNT(*) n FROM activite a WHERE $depuis AND a.type = 'connexion' AND a.appareil <> '' GROUP BY a.appareil ORDER BY n DESC");
-$pages = lignes("SELECT a.cible, COUNT(*) n FROM activite a WHERE $depuis AND a.type = 'page' GROUP BY a.cible ORDER BY n DESC LIMIT 10");
-$journal = lignes("SELECT a.cree_le, a.type, a.cible, a.appareil, u.nom FROM activite a LEFT JOIN utilisateurs u ON u.id = a.utilisateur_id
+$appareils = lignes("SELECT a.appareil, COUNT(*) n FROM lexik_activite a WHERE $depuis AND a.type = 'connexion' AND a.appareil <> '' GROUP BY a.appareil ORDER BY n DESC");
+$pages = lignes("SELECT a.cible, COUNT(*) n FROM lexik_activite a WHERE $depuis AND a.type = 'page' GROUP BY a.cible ORDER BY n DESC LIMIT 10");
+$journal = lignes("SELECT a.cree_le, a.type, a.cible, a.appareil, u.nom FROM lexik_activite a LEFT JOIN lexik_utilisateurs u ON u.id = a.utilisateur_id
   WHERE a.type <> 'page' ORDER BY a.id DESC LIMIT 40");
 
 entete(t('Statistiques d’utilisation'), 'statistiques');

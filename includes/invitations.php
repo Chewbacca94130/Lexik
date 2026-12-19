@@ -14,7 +14,7 @@ function creer_invitation(int $parId, string $role, string $courriel = ''): stri
 {
     if (!role_valide($role)) throw new InvalidArgumentException('Rôle inconnu.');
     $jeton = bin2hex(random_bytes(24));
-    db()->prepare('INSERT INTO invitations (jeton_hash, courriel, role, cree_par, expire_le) VALUES (?, ?, ?, ?, NOW() + INTERVAL ' . JOURS_INVITATION . ' DAY)')
+    db()->prepare('INSERT INTO lexik_invitations (jeton_hash, courriel, role, cree_par, expire_le) VALUES (?, ?, ?, ?, NOW() + INTERVAL ' . JOURS_INVITATION . ' DAY)')
         ->execute([hash('sha256', $jeton), $courriel, $role, $parId]);
     return url_site() . '#/invitation/' . $jeton;
 }
@@ -33,7 +33,7 @@ function url_site(): string
 function invitation_valide(string $jeton): ?array
 {
     if (!preg_match('/^[a-f0-9]{48}$/', $jeton)) return null;
-    $st = db()->prepare('SELECT id, courriel, role FROM invitations WHERE jeton_hash = ? AND utilisee_le IS NULL AND expire_le > NOW()');
+    $st = db()->prepare('SELECT id, courriel, role FROM lexik_invitations WHERE jeton_hash = ? AND utilisee_le IS NULL AND expire_le > NOW()');
     $st->execute([hash('sha256', $jeton)]);
     return $st->fetch() ?: null;
 }

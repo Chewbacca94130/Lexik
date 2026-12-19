@@ -58,7 +58,7 @@ def main(source: Path, cible: Path) -> None:
     ]
     for i, theme in enumerate(themes, 1):
         lignes.append(
-            f"INSERT INTO paquets (id, nom, description, proprietaire_id, position) VALUES "
+            f"INSERT INTO lexik_paquets (id, nom, description, proprietaire_id, position) VALUES "
             f"({i}, {sql(theme)}, {sql('Paquet commun repris de la V1 : ' + theme)}, NULL, {i});"
         )
     lignes.append("")
@@ -67,14 +67,14 @@ def main(source: Path, cible: Path) -> None:
         exemples, sens, reste = decouper_notes(mot.get("notes", ""))
         paquet = themes.index(mot["theme"]) + 1
         lignes.append(
-            "INSERT INTO fiches (id, paquet_id, terme, traduction, type, sens_reel, notes, categorie, origine) VALUES "
+            "INSERT INTO lexik_fiches (id, paquet_id, terme, traduction, type, sens_reel, notes, categorie, origine) VALUES "
             f"({fid}, {paquet}, {sql(mot['anglais'].strip())}, {sql(mot['francais'].strip())}, "
             f"{sql(type_fiche(mot))}, {sql(sens)}, {sql(reste)}, {sql(mot.get('categorie', '').strip())}, 'import');"
         )
         for pos, phrase in enumerate(exemples):
             exemple_id += 1
             lignes.append(
-                f"INSERT INTO exemples (id, fiche_id, phrase, position) VALUES ({exemple_id}, {fid}, {sql(phrase)}, {pos});"
+                f"INSERT INTO lexik_exemples (id, fiche_id, phrase, position) VALUES ({exemple_id}, {fid}, {sql(phrase)}, {pos});"
             )
     cible.write_text("\n".join(lignes) + "\n", encoding="utf-8")
     print(f"{len(themes)} paquets, {len(mots)} fiches, {exemple_id} exemples -> {cible}")

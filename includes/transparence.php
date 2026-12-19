@@ -84,8 +84,8 @@ function fiche_trop_evidente(array $fiche, ?int $seuil = null): bool
 function calculer_transparences_manquantes(): int
 {
     $pdo = db();
-    $fiches = $pdo->query('SELECT id, terme, traduction FROM fiches WHERE transparence IS NULL')->fetchAll();
-    $maj = $pdo->prepare('UPDATE fiches SET transparence = ? WHERE id = ?');
+    $fiches = $pdo->query('SELECT id, terme, traduction FROM lexik_fiches WHERE transparence IS NULL')->fetchAll();
+    $maj = $pdo->prepare('UPDATE lexik_fiches SET transparence = ? WHERE id = ?');
     foreach ($fiches as $f) {
         $maj->execute([score_transparence($f['terme'], $f['traduction']), $f['id']]);
     }

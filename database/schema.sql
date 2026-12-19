@@ -1,5 +1,6 @@
 -- Lexik : structure complète de la base, pour une NOUVELLE installation.
--- À exécuter une fois dans phpMyAdmin (onglet Importer), dans la base dédiée à Lexik.
+-- À exécuter une fois dans phpMyAdmin (onglet Importer), dans la base choisie pour Lexik.
+-- Toutes les tables commencent par « lexik_ » : la base peut donc être partagée avec un autre site.
 -- Ensuite, importer database/donnees_initiales.sql (le dictionnaire de départ).
 -- Une base déjà installée se met à jour avec les fichiers migration_NNN_*.sql, jamais avec ce fichier.
 --
@@ -14,7 +15,7 @@ SET NAMES utf8mb4;
 
 -- role : admin (tout) | contributeur (apprend + ajoute du vocabulaire) | apprenant (apprend seulement).
 -- Les droits de chaque rôle sont définis dans includes/roles.php.
-CREATE TABLE IF NOT EXISTS utilisateurs (
+CREATE TABLE IF NOT EXISTS lexik_utilisateurs (
   id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nom                  VARCHAR(80)  NOT NULL,
   courriel             VARCHAR(190) NOT NULL,
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Invitations : pas d'inscription libre, un lien à usage unique choisi par l'administrateur.
-CREATE TABLE IF NOT EXISTS invitations (
+CREATE TABLE IF NOT EXISTS lexik_invitations (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   jeton_hash   CHAR(64)     NOT NULL,
   courriel     VARCHAR(190) NOT NULL DEFAULT '',           -- facultatif : prérempli dans le formulaire
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS invitations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- « Rester connecté » : jetons hachés, 60 jours.
-CREATE TABLE IF NOT EXISTS jetons_connexion (
+CREATE TABLE IF NOT EXISTS lexik_jetons_connexion (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   utilisateur_id  INT UNSIGNED NOT NULL,
   jeton_hash      CHAR(64)     NOT NULL,
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS jetons_connexion (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Limite de tentatives de connexion (par adresse IP).
-CREATE TABLE IF NOT EXISTS tentatives_connexion (
+CREATE TABLE IF NOT EXISTS lexik_tentatives_connexion (
   id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   ip       VARCHAR(45)  NOT NULL,
   essai_le DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -72,7 +73,7 @@ CREATE TABLE IF NOT EXISTS tentatives_connexion (
 -- ---------------------------------------------------------------------------
 
 -- proprietaire_id NULL = paquet commun à la famille.
-CREATE TABLE IF NOT EXISTS paquets (
+CREATE TABLE IF NOT EXISTS lexik_paquets (
   id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nom              VARCHAR(100) NOT NULL,
   description      VARCHAR(500) NOT NULL DEFAULT '',
@@ -90,7 +91,7 @@ CREATE TABLE IF NOT EXISTS paquets (
 -- registre : familier | courant | soutenu | argot ; variante : uk | us | les_deux ; niveau : A2…C2
 -- transparence : 0 à 100 (100 = identique dans les deux langues), NULL = pas encore calculée.
 -- statut_transparence : auto (suivre le score) | masquee (validée trop évidente) | gardee (validée utile).
-CREATE TABLE IF NOT EXISTS fiches (
+CREATE TABLE IF NOT EXISTS lexik_fiches (
   id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   paquet_id            INT UNSIGNED NOT NULL,
   terme                VARCHAR(190) NOT NULL,                 -- en anglais
@@ -117,7 +118,7 @@ CREATE TABLE IF NOT EXISTS fiches (
   KEY idx_fiches_terme (terme)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS exemples (
+CREATE TABLE IF NOT EXISTS lexik_exemples (
   id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
   fiche_id  INT UNSIGNED NOT NULL,
   phrase    VARCHAR(500) NOT NULL,                  -- en anglais
@@ -127,14 +128,14 @@ CREATE TABLE IF NOT EXISTS exemples (
   KEY idx_exemples_fiche (fiche_id, position)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS etiquettes (
+CREATE TABLE IF NOT EXISTS lexik_etiquettes (
   id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nom  VARCHAR(60)  NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uk_etiquettes_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS fiche_etiquettes (
+CREATE TABLE IF NOT EXISTS lexik_fiche_etiquettes (
   fiche_id     INT UNSIGNED NOT NULL,
   etiquette_id INT UNSIGNED NOT NULL,
   PRIMARY KEY (fiche_id, etiquette_id),
@@ -145,7 +146,7 @@ CREATE TABLE IF NOT EXISTS fiche_etiquettes (
 -- Progression (propre à chaque membre) — utilisée à partir du lot 3
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS utilisateur_paquets (
+CREATE TABLE IF NOT EXISTS lexik_utilisateur_paquets (
   utilisateur_id INT UNSIGNED NOT NULL,
   paquet_id      INT UNSIGNED NOT NULL,
   ajoute_le      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -154,7 +155,7 @@ CREATE TABLE IF NOT EXISTS utilisateur_paquets (
 
 -- etat : nouvelle | apprentissage | revision | reapprentissage | connue (« Je connais déjà ») | suspendue
 -- stabilite / difficulte : paramètres de mémorisation de l'algorithme de révision espacée (FSRS).
-CREATE TABLE IF NOT EXISTS progression (
+CREATE TABLE IF NOT EXISTS lexik_progression (
   utilisateur_id  INT UNSIGNED NOT NULL,
   fiche_id        INT UNSIGNED NOT NULL,
   etat            VARCHAR(16)  NOT NULL DEFAULT 'nouvelle',
@@ -170,7 +171,7 @@ CREATE TABLE IF NOT EXISTS progression (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Une ligne par réponse donnée. note : 1 À revoir, 2 Difficile, 3 Bien, 4 Facile.
-CREATE TABLE IF NOT EXISTS revisions (
+CREATE TABLE IF NOT EXISTS lexik_revisions (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   utilisateur_id  INT UNSIGNED NOT NULL,
   fiche_id        INT UNSIGNED NOT NULL,
@@ -192,7 +193,7 @@ CREATE TABLE IF NOT EXISTS revisions (
 
 -- Journal d'utilisation (section Statistiques de l'administration).
 -- type : connexion | connexion_echec | deconnexion | page | invitation_creee | inscription | fiche_creee | fiche_modifiee | transparence | role_modifie …
-CREATE TABLE IF NOT EXISTS activite (
+CREATE TABLE IF NOT EXISTS lexik_activite (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   utilisateur_id  INT UNSIGNED NULL,
   type            VARCHAR(30)  NOT NULL,
@@ -205,7 +206,7 @@ CREATE TABLE IF NOT EXISTS activite (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Consommation de l'aide IA (lot 5) : sert à afficher le coût et à appliquer un plafond mensuel.
-CREATE TABLE IF NOT EXISTS ia_consommation (
+CREATE TABLE IF NOT EXISTS lexik_ia_consommation (
   id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   utilisateur_id   INT UNSIGNED NOT NULL,
   usage_type       VARCHAR(20)  NOT NULL,            -- suggestion | lot
@@ -219,12 +220,12 @@ CREATE TABLE IF NOT EXISTS ia_consommation (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Réglages généraux modifiables dans l'administration (clé → valeur).
-CREATE TABLE IF NOT EXISTS parametres (
+CREATE TABLE IF NOT EXISTS lexik_parametres (
   cle    VARCHAR(60)  NOT NULL,
   valeur TEXT         NOT NULL,
   PRIMARY KEY (cle)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO parametres (cle, valeur) VALUES
+INSERT IGNORE INTO lexik_parametres (cle, valeur) VALUES
   ('seuil_transparence', '80'),
   ('version_base', '001');

@@ -16,7 +16,7 @@ Première version de la nouvelle application. Elle pose les fondations ; les ré
 - **Application construite avec Vue**, un outil moderne qui facilitera l'ajout des écrans de révision. Rien à installer sur le serveur : le paquet de livraison contient l'application déjà prête.
 
 ### Pour la mise en ligne
-- Nouvelle installation : créer la base MySQL dans l'espace client OVH, puis importer `database/schema.sql` et ensuite `database/donnees_initiales.sql` dans phpMyAdmin.
+- Nouvelle installation : choisir la base MySQL (celle de debacker.ca convient : toutes les tables de Lexik commencent par `lexik_` et ne se mélangent pas avec les autres), en faire une sauvegarde, puis importer `database/schema.sql` et ensuite `database/donnees_initiales.sql` dans phpMyAdmin.
 - Copier `includes/config.exemple.php` en `includes/config.php` et le remplir (accès à la base, adresse du site).
 - Téléverser tout le dossier `site/` du paquet de livraison (premier envoi : tous les fichiers sont nouveaux, dont `index.html`, `icon.svg` et le dossier `assets/`).
 - Ouvrir l'adresse du site et créer le compte administrateur.

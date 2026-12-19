@@ -5,7 +5,7 @@
 
 return [
     'db_host'     => 'xxxxx.mysql.db',   // « Serveur » de la base OVH
-    'db_name'     => 'nom_de_la_base',   // base (ou schéma) dédiée à Lexik
+    'db_name'     => 'nom_de_la_base',   // base de Lexik ; peut être partagée avec un autre site (tables « lexik_… »)
     'db_user'     => 'utilisateur',
     'db_password' => 'mot_de_passe',
 

@@ -2,7 +2,7 @@
 
 ## Le projet
 - Application familiale pour apprendre le vocabulaire et les expressions idiomatiques anglaises (V2 de l'ancien dépôt Lexique).
-- Pile : application **Vue 3 + Vite** (JavaScript, dossier `app/`, routes en `#/…`), API et administration en PHP 8.1+, MySQL (base dédiée). Hébergé chez OVH.
+- Pile : application **Vue 3 + Vite** (JavaScript, dossier `app/`, routes en `#/…`), API et administration en PHP 8.1+, MySQL (base partagée avec le site debacker.ca, tables préfixées `lexik_`). Hébergé chez OVH.
 - L'administration (`admin/`) reste en pages PHP. SUPPOSITION : elle passera en Vue plus tard si besoin.
 - Plan d'ensemble et découpage en lots : document « Lexik V2 : plan technique ».
 
@@ -36,6 +36,7 @@
 - CHANGELOG : une section par version, écrite pour Olivier (ce qui change pour la famille), suivie de **« Pour la mise en ligne »** : migrations à lancer, puis liste exacte des fichiers à téléverser. Il est affiché dans Administration → Nouveautés.
 
 ## Base de données
+- **Toutes les tables commencent par `lexik_`** (décision d'Olivier, 19/12/2026) : la base OVH contient aussi les données du site debacker.ca. Toute nouvelle table, requête ou migration doit utiliser ce préfixe, et ne jamais toucher à une table sans ce préfixe.
 - Nouvelle installation : `database/schema.sql` puis `database/donnees_initiales.sql`.
 - Toute modification de structure = nouvelle migration `database/migration_NNN_sujet.sql` (à partir de 002), numérotée à la suite ; vérifier le dernier numéro sur `main` et dans les PR ouvertes. Mettre aussi à jour `schema.sql`.
 - En-tête de migration : à exécuter une fois dans phpMyAdmin, **avant** de téléverser le code.

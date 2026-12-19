@@ -45,7 +45,7 @@ function champs_nouveau_compte(array $d): array
     if ($nom === '' || mb_strlen($nom) > 80) erreur(t('Indiquez votre prénom (80 caractères au plus).'));
     if (!courriel_valide($courriel)) erreur(t('Adresse courriel invalide.'));
     if (($e = erreur_mot_de_passe($mdp)) !== '') erreur($e);
-    $st = db()->prepare('SELECT 1 FROM utilisateurs WHERE courriel = ?');
+    $st = db()->prepare('SELECT 1 FROM lexik_utilisateurs WHERE courriel = ?');
     $st->execute([$courriel]);
     if ($st->fetchColumn()) erreur(t('Un compte existe déjà avec cette adresse.'));
     return [$nom, $courriel, password_hash($mdp, PASSWORD_DEFAULT)];
@@ -56,7 +56,7 @@ switch ($action) {
         $ip = ip_client();
         if (limite_atteinte($ip)) erreur(t('Trop de tentatives. Réessayez dans 15 minutes.'), 429);
         $courriel = mb_strtolower(trim((string) ($d['courriel'] ?? '')));
-        $st = $pdo->prepare('SELECT id, mot_de_passe_hash, actif FROM utilisateurs WHERE courriel = ?');
+        $st = $pdo->prepare('SELECT id, mot_de_passe_hash, actif FROM lexik_utilisateurs WHERE courriel = ?');
         $st->execute([$courriel]);
         $u = $st->fetch();
         if (!$u || !password_verify((string) ($d['mot_de_passe'] ?? ''), $u['mot_de_passe_hash'])) {
@@ -66,7 +66,7 @@ switch ($action) {
         }
         if ((int) $u['actif'] !== 1) erreur(t('Ce compte a été désactivé. Parlez-en à l’administrateur.'), 403);
         if (password_needs_rehash($u['mot_de_passe_hash'], PASSWORD_DEFAULT)) {
-            $pdo->prepare('UPDATE utilisateurs SET mot_de_passe_hash = ? WHERE id = ?')
+            $pdo->prepare('UPDATE lexik_utilisateurs SET mot_de_passe_hash = ? WHERE id = ?')
                 ->execute([password_hash((string) $d['mot_de_passe'], PASSWORD_DEFAULT), $u['id']]);
         }
         ouvrir_session((int) $u['id'], !empty($d['souvenir']));
@@ -84,10 +84,10 @@ switch ($action) {
         if (!$inv) erreur(t('Cette invitation n’est plus valable. Demandez-en une nouvelle.'), 404);
         [$nom, $courriel, $hash] = champs_nouveau_compte($d);
         $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash, role) VALUES (?, ?, ?, ?)')
+        $pdo->prepare('INSERT INTO lexik_utilisateurs (nom, courriel, mot_de_passe_hash, role) VALUES (?, ?, ?, ?)')
             ->execute([$nom, $courriel, $hash, $inv['role']]);
         $id = (int) $pdo->lastInsertId();
-        $pdo->prepare('UPDATE invitations SET utilisee_le = NOW(), utilisee_par = ? WHERE id = ? AND utilisee_le IS NULL')
+        $pdo->prepare('UPDATE lexik_invitations SET utilisee_le = NOW(), utilisee_par = ? WHERE id = ? AND utilisee_le IS NULL')
             ->execute([$id, $inv['id']]);
         $pdo->commit();
         ouvrir_session($id, true);
@@ -98,7 +98,7 @@ switch ($action) {
         // Seulement tant qu'aucun membre n'existe : la première personne devient administrateur.
         if (nombre_membres() > 0) erreur(t('L’installation est déjà faite.'), 409);
         [$nom, $courriel, $hash] = champs_nouveau_compte($d);
-        $pdo->prepare("INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash, role) VALUES (?, ?, ?, 'admin')")
+        $pdo->prepare("INSERT INTO lexik_utilisateurs (nom, courriel, mot_de_passe_hash, role) VALUES (?, ?, ?, 'admin')")
             ->execute([$nom, $courriel, $hash]);
         $id = (int) $pdo->lastInsertId();
         ouvrir_session($id, true);
