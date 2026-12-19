@@ -1,5 +1,25 @@
 # Journal des versions — Lexik
 
+## Version 0.41 (en préparation, 19 décembre 2026) : 4 200 mots et expressions par thème
+
+Le vocabulaire du livre thématique d'Olivier entre dans Lexik.
+
+- **116 nouveaux paquets communs**, un par thème du livre, dans le même ordre : *La population mondiale*, *La pauvreté*… jusqu'à *La Chine*. Chaque fiche indique sa grande partie (Les grands problèmes actuels, L'environnement, L'économie, Science et technologie, La santé, Sport et loisirs, Continents et pays).
+- **Environ 4 200 fiches** : mots, expressions et tournures, avec leur traduction. Quand le livre donne plusieurs façons de dire la même chose (« to soar / to spiral / to skyrocket »), elles sont sur la même fiche et chacune est acceptée comme bonne réponse.
+- **Environ 500 exemples traduits**, repris des phrases « Les mots au service des idées » du livre, rattachés à la fiche dont le mot apparaît dans la phrase (2 au plus par fiche).
+- Les termes déjà présents dans un autre paquet ne sont pas ajoutés une deuxième fois.
+- **« to » devant chaque verbe**, pour les distinguer des noms et des adjectifs : c'est le cas de toutes les nouvelles fiches, et 40 verbes du dictionnaire de départ deviennent « to alleviate », « to simmer », « to tidy up »… Comme avant, « to » n'est pas exigé quand on tape la réponse.
+- **Mots trop évidents** : le calcul ignore maintenant « to » et les articles (« a census » / « un recensement »), sinon les mots transparents des nouveaux paquets n'étaient pas repérés. Les scores de toutes les fiches sont recalculés à la prochaine ouverture de l'administration.
+- Les nouvelles fiches arrivent dans les séances **après** celles des paquets existants, au rythme des nouvelles fiches par jour de chacun. Si vous avez choisi vos paquets (case *J'étudie ce paquet*), les nouveaux paquets ne s'ajoutent pas tout seuls : cochez ceux qui vous intéressent.
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin (onglet Importer) : `database/migration_002_vocabulaire_thematique.sql` (environ 600 Ko). Elle ajoute les paquets et les fiches et met « to » devant les verbes ; elle peut être relancée sans créer de doublons.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (reconstruits avec le nouveau numéro de version ; les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/transparence.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
 ## Version 0.4 (en préparation, 19 décembre 2026) : écran de progression
 
 Chacun voit où il en est et ce qui l'attend.
