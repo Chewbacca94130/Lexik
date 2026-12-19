@@ -9,6 +9,7 @@ Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose m
 - **Toujours relire** : la fiche n'est enregistrée que quand on clique sur *Enregistrer*, après correction si besoin.
 - **Dépenses sous contrôle** : nouvelle page Administration → Réglages → **Aide de l'IA**, où l'administrateur active ou coupe le bouton, choisit le modèle (Opus 5.5 par défaut, Sonnet 5.5 ou Haiku 5.5 moins chers) et fixe un **plafond mensuel** (2 $ US par défaut, soit environ 200 suggestions avec Opus). Une fois le plafond atteint, plus de suggestion jusqu'au 1er du mois suivant. Chaque membre est aussi limité à 50 suggestions par jour.
 - **Suivi** : la même page montre ce qui a été dépensé ce mois-ci, par membre et par mois (coût estimé d'après les jetons). Les suggestions apparaissent aussi dans les statistiques d'utilisation.
+- **Correction d'affichage** : sur ordinateur, les cases à cocher de l'écran d'un paquet (« J'étudie ce paquet », « Afficher les mots trop évidents ») n'avaient plus leur texte sur une ligne depuis la 0.4.
 - **Désactivée tant qu'aucune clé n'est configurée** : sans clé, le bouton n'apparaît pas. La clé reste sur le serveur, elle n'est jamais envoyée au navigateur.
 
 ### Pour la mise en ligne
