@@ -32,12 +32,13 @@ onMounted(async () => {
       </div>
       <div class="encadre">
         <strong>{{ t("Bientôt : la session de révision du jour.") }}</strong>
-        {{ t("Cette première version installe les comptes et le vocabulaire. Les révisions espacées arrivent dans une prochaine version.") }}
+        {{ t("En attendant, vous pouvez parcourir le vocabulaire et créer vos propres fiches.") }}
+        <RouterLink :to="{ name: 'vocabulaire' }">{{ t("Aller au vocabulaire") }}</RouterLink>
       </div>
       <h2>{{ t("Paquets") }}</h2>
       <ul class="liste-paquets">
         <li v-for="p in resume.paquets" :key="p.id">
-          <strong>{{ p.nom }}</strong>
+          <RouterLink :to="{ name: 'paquet', params: { id: p.id } }"><strong>{{ p.nom }}</strong></RouterLink>
           <span> · {{ t("{0} fiches", p.fiches - p.evidentes) }}<template v-if="!p.commun"> · {{ t("paquet personnel") }}</template></span>
         </li>
       </ul>

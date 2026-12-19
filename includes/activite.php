@@ -19,6 +19,10 @@ const TYPES_ACTIVITE = [
     'transparence'     => 'Mot trop évident validé',
     'fiche_creee'      => 'Fiche créée',
     'fiche_modifiee'   => 'Fiche modifiée',
+    'fiche_supprimee'  => 'Fiche supprimée',
+    'paquet_cree'      => 'Paquet créé',
+    'paquet_modifie'   => 'Paquet modifié',
+    'paquet_supprime'  => 'Paquet supprimé',
     'reglages'         => 'Réglages modifiés',
 ];
 

@@ -5,6 +5,10 @@ import { session, chargerSession } from "./session.js";
 import VueConnexion from "./vues/VueConnexion.vue";
 import VueCompte from "./vues/VueCompte.vue";
 import VueAccueil from "./vues/VueAccueil.vue";
+import VueVocabulaire from "./vues/VueVocabulaire.vue";
+import VuePaquet from "./vues/VuePaquet.vue";
+import VueFiche from "./vues/VueFiche.vue";
+import VueEditionFiche from "./vues/VueEditionFiche.vue";
 
 // Anciennes adresses : liens d'invitation « ?invitation=… » (créés par l'administration) et retour vers l'administration.
 const params = new URLSearchParams(location.search);
@@ -17,8 +21,14 @@ if (params.get("invitation")) {
 
 export const routeur = createRouter({
   history: createWebHashHistory(),
+  scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: "/", name: "accueil", component: VueAccueil, meta: { membre: true } },
+    { path: "/vocabulaire", name: "vocabulaire", component: VueVocabulaire, meta: { membre: true } },
+    { path: "/paquet/:id", name: "paquet", component: VuePaquet, props: true, meta: { membre: true } },
+    { path: "/paquet/:paquet/nouvelle-fiche", name: "nouvelle-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
+    { path: "/fiche/:id", name: "fiche", component: VueFiche, props: true, meta: { membre: true } },
+    { path: "/fiche/:id/modifier", name: "modifier-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
     { path: "/connexion", name: "connexion", component: VueConnexion },
     { path: "/installation", name: "installation", component: VueCompte, props: { mode: "installation" } },
     { path: "/invitation/:jeton", name: "invitation", component: VueCompte, props: (r) => ({ mode: "inscription", jeton: r.params.jeton }) },
