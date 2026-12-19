@@ -11,6 +11,7 @@ import VueFiche from "./vues/VueFiche.vue";
 import VueEditionFiche from "./vues/VueEditionFiche.vue";
 import VueRevision from "./vues/VueRevision.vue";
 import VueReglages from "./vues/VueReglages.vue";
+import VueProgression from "./vues/VueProgression.vue";
 
 // Anciennes adresses : liens d'invitation « ?invitation=… » (créés par l'administration) et retour vers l'administration.
 const params = new URLSearchParams(location.search);
@@ -31,7 +32,8 @@ export const routeur = createRouter({
     { path: "/paquet/:paquet/nouvelle-fiche", name: "nouvelle-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id", name: "fiche", component: VueFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id/modifier", name: "modifier-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
-    { path: "/revision", name: "revision", component: VueRevision, meta: { membre: true } },
+    { path: "/revision", name: "revision", component: VueRevision, props: (r) => ({ mode: r.query.mode === "rates" ? "rates" : "" }), meta: { membre: true } },
+    { path: "/progression", name: "progression", component: VueProgression, meta: { membre: true } },
     { path: "/reglages", name: "reglages", component: VueReglages, meta: { membre: true } },
     { path: "/connexion", name: "connexion", component: VueConnexion },
     { path: "/installation", name: "installation", component: VueCompte, props: { mode: "installation" } },

@@ -9,6 +9,8 @@ import { verifier, phraseATrous } from "../verification.js";
 import { parler } from "../voix.js";
 import BoutonVoix from "../composants/BoutonVoix.vue";
 
+const props = defineProps({ mode: { type: String, default: "" } });
+
 const NOTES = [
   { valeur: 1, libelle: "À revoir" },
   { valeur: 2, libelle: "Difficile" },
@@ -77,7 +79,7 @@ function insererPlusLoin(etapeCree, ecart) {
 
 onMounted(async () => {
   try {
-    const r = await lire("api/revision.php?action=seance");
+    const r = await lire("api/revision.php?action=seance" + (props.mode === "rates" ? "&mode=rates" : ""));
     file.value = r.fiches.map((f) => {
       const { exercice, sens } = exercicePour(f);
       return creerEtape(f, exercice, sens);
@@ -220,17 +222,18 @@ function raccourcis(ev) {
         </div>
       </template>
       <template v-else>
-        <h1>{{ t("Rien à réviser pour l’instant") }}</h1>
+        <h1>{{ mode === "rates" ? t("Aucun mot raté à revoir") : t("Rien à réviser pour l’instant") }}</h1>
         <p class="aide">{{ t("Toutes vos révisions sont à jour. Revenez demain, ou augmentez le nombre de nouvelles fiches par jour dans vos réglages.") }}</p>
       </template>
       <p v-if="objectif.objectif" class="aide">{{ t("Objectif du jour : {0} réponses sur {1}.", objectif.faites, objectif.objectif) }}</p>
       <div class="barre-actions">
         <RouterLink class="bouton" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
-        <RouterLink class="bouton secondaire" :to="{ name: 'reglages' }">{{ t("Réglages") }}</RouterLink>
+        <RouterLink class="bouton secondaire" :to="{ name: 'progression' }">{{ t("Voir ma progression") }}</RouterLink>
       </div>
     </div>
 
     <template v-else-if="etape">
+      <p v-if="mode === 'rates'" class="etiquette mode-rates">{{ t("Séance : mes mots ratés") }}</p>
       <div class="progres" role="progressbar" :aria-valuenow="position" aria-valuemin="0" :aria-valuemax="total">
         <div :style="{ width: (100 * position / total) + '%' }"></div>
       </div>

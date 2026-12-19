@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Séance de révision du jour.
-//   GET  ?action=seance                  → fiches à réviser puis nouvelles fiches, avec de quoi faire les exercices
+//   GET  ?action=seance[&mode=rates]     → fiches à réviser puis nouvelles fiches (ou mes mots ratés), avec de quoi faire les exercices
 //   POST action=decouverte  {fiche_id}   → nouvelle fiche vue pour la première fois
 //   POST action=repondre    {fiche_id, note 1-4, exercice, sens, juste, reponse, duree_ms}
 //   POST action=connue      {fiche_id, connue: bool}  → « Je connais déjà » (ou reprendre la fiche)
@@ -20,7 +20,7 @@ const EXERCICES = ['decouverte', 'qcm', 'saisie', 'trous', 'dictee', 'idiome'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (($_GET['action'] ?? '') === 'seance') {
         calculer_transparences_manquantes();
-        $seance = construire_seance($m);
+        $seance = ($_GET['mode'] ?? '') === 'rates' ? construire_seance_rates($m) : construire_seance($m);
         journaliser((int) $m['id'], 'page', 'revision');
         repondre([
             'fiches' => array_values($seance),

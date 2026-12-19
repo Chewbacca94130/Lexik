@@ -1,6 +1,6 @@
 {
   "name": "lexik",
-  "version": "0.3",
+  "version": "0.4",
   "private": true,
   "type": "module",
   "description": "Lexik : application familiale pour apprendre le vocabulaire et les expressions anglaises",
