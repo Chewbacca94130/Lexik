@@ -1,0 +1,8 @@
+# Racine de Lexik. Toujours en HTTPS : les mots de passe ne doivent jamais passer en clair.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+Options -Indexes

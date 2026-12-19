@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Lexik · vocabulaire et expressions anglaises</title>
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css?v=0.1">
+  <script type="module" src="js/app.js?v=0.1"></script>
+</head>
+<body>
+  <header class="entete">
+    <a class="marque" href="./"><img src="images/icon.svg" alt="" width="32" height="32"> Lexik</a>
+    <nav class="entete-actions" id="entete-actions" hidden>
+      <span id="entete-nom"></span>
+      <a id="lien-admin" href="admin/" hidden>Administration</a>
+      <button type="button" class="lien" id="bouton-deconnexion">Déconnexion</button>
+    </nav>
+  </header>
+
+  <main id="app" class="app" aria-live="polite">
+    <p class="chargement">Chargement…</p>
+  </main>
+
+  <!-- Écrans : modèles copiés par js/app.js. -->
+  <template id="ecran-connexion">
+    <section class="carte etroite">
+      <h1>Connexion</h1>
+      <form id="form-connexion">
+        <label>Courriel <input type="email" name="courriel" autocomplete="username" required></label>
+        <label>Mot de passe <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
+        <label class="case"><input type="checkbox" name="souvenir" checked> Rester connecté sur cet appareil</label>
+        <p class="message-erreur" role="alert"></p>
+        <button>Se connecter</button>
+      </form>
+      <p class="aide">Pas encore de compte ? Lexik est réservé à la famille : demandez un lien d’invitation à l’administrateur.</p>
+    </section>
+  </template>
+
+  <template id="ecran-compte">
+    <section class="carte etroite">
+      <h1 class="titre-compte"></h1>
+      <p class="intro-compte"></p>
+      <form id="form-compte">
+        <label>Prénom <input type="text" name="nom" maxlength="80" autocomplete="given-name" required></label>
+        <label>Courriel <input type="email" name="courriel" autocomplete="username" required></label>
+        <label>Mot de passe (8 caractères minimum) <input type="password" name="mot_de_passe" minlength="8" autocomplete="new-password" required></label>
+        <p class="message-erreur" role="alert"></p>
+        <button>Créer mon compte</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="ecran-accueil">
+    <section>
+      <h1 class="bonjour"></h1>
+      <p class="aide role-membre"></p>
+      <div class="tuiles">
+        <div class="tuile"><strong class="nb-fiches"></strong><span>fiches à apprendre</span></div>
+        <div class="tuile"><strong class="nb-paquets"></strong><span>paquets</span></div>
+        <div class="tuile"><strong class="nb-evidentes"></strong><span>mots trop évidents mis de côté</span></div>
+      </div>
+      <div class="encadre">
+        <strong>Bientôt : la session de révision du jour.</strong>
+        Cette première version installe les comptes et le vocabulaire. Les révisions espacées arrivent dans une prochaine version.
+      </div>
+      <h2>Paquets</h2>
+      <ul class="liste-paquets"></ul>
+    </section>
+  </template>
+
+  <footer class="pied">Lexik · version <span id="app-version">0.1</span></footer>
+</body>
+</html>

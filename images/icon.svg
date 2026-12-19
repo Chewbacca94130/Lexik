@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#667eea"/>
+      <stop offset="1" stop-color="#764ba2"/>
+    </linearGradient>
+    <clipPath id="france">
+      <rect x="13" y="17" width="30" height="20" rx="3"/>
+    </clipPath>
+    <clipPath id="uk">
+      <rect x="49" y="17" width="30" height="20" rx="3"/>
+    </clipPath>
+    <clipPath id="usa">
+      <rect x="85" y="17" width="30" height="20" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <rect width="128" height="128" rx="27" fill="url(#background)"/>
+
+  <g clip-path="url(#france)">
+    <path fill="#fff" d="M13 17h30v20H13z"/>
+    <path fill="#183b8f" d="M13 17h10v20H13z"/>
+    <path fill="#ed2939" d="M33 17h10v20H33z"/>
+  </g>
+  <rect x="13" y="17" width="30" height="20" rx="3" fill="none" stroke="#fff" stroke-opacity=".8"/>
+
+  <g clip-path="url(#uk)">
+    <path fill="#163675" d="M49 17h30v20H49z"/>
+    <path stroke="#fff" stroke-width="6" d="m49 17 30 20M79 17 49 37"/>
+    <path stroke="#d72838" stroke-width="2.5" d="m49 17 30 20M79 17 49 37"/>
+    <path stroke="#fff" stroke-width="8" d="M64 17v20M49 27h30"/>
+    <path stroke="#d72838" stroke-width="4" d="M64 17v20M49 27h30"/>
+  </g>
+  <rect x="49" y="17" width="30" height="20" rx="3" fill="none" stroke="#fff" stroke-opacity=".8"/>
+
+  <g clip-path="url(#usa)">
+    <path fill="#fff" d="M85 17h30v20H85z"/>
+    <path fill="#c9233d" d="M85 17h30v3H85zm0 6h30v3H85zm0 6h30v3H85zm0 6h30v2H85z"/>
+    <path fill="#244477" d="M85 17h13v10H85z"/>
+    <g fill="#fff">
+      <circle cx="88" cy="20" r=".8"/><circle cx="92" cy="20" r=".8"/><circle cx="96" cy="20" r=".8"/>
+      <circle cx="90" cy="23" r=".8"/><circle cx="94" cy="23" r=".8"/>
+      <circle cx="88" cy="26" r=".8"/><circle cx="92" cy="26" r=".8"/><circle cx="96" cy="26" r=".8"/>
+    </g>
+  </g>
+  <rect x="85" y="17" width="30" height="20" rx="3" fill="none" stroke="#fff" stroke-opacity=".8"/>
+
+  <path d="M64 49c-12-8-28-9-42-3v51c14-6 30-5 42 3 12-8 28-9 42-3V46c-14-6-30-5-42 3Z"
+        fill="#fff8e9" stroke="#27336e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 49v51" fill="none" stroke="#d8cdb7" stroke-width="3"/>
+  <path d="M31 61c8-2 17-1 24 2M31 73c8-2 17-1 24 2M31 85c8-2 17-1 24 2"
+        fill="none" stroke="#a8afd0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M73 63c7-2 16-3 24-1M73 75c7-2 16-3 24-1M73 87c7-2 16-3 24-1"
+        fill="none" stroke="#a8afd0" stroke-width="3" stroke-linecap="round"/>
+</svg>
