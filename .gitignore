@@ -1,0 +1,12 @@
+# Accès à la base et clés : jamais sur GitHub.
+includes/config.php
+
+# Dossiers de livraison préparés pour la mise en ligne (voir CLAUDE.md).
+a-envoyer-*/
+
+# Divers
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+*.zip
