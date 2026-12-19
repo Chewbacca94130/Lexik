@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from "vue";
-import { lire } from "../api.js";
+import { lire, envoyer } from "../api.js";
+import BoutonVoix from "../composants/BoutonVoix.vue";
 import { t } from "../i18n.js";
 import { TYPES, REGISTRES, VARIANTES } from "../libelles.js";
 
@@ -18,6 +19,28 @@ async function charger() {
   }
 }
 
+const ETATS = {
+  nouvelle: "Pas encore étudiée",
+  apprentissage: "En cours d’apprentissage",
+  reapprentissage: "À réapprendre",
+  revision: "En révision",
+  connue: "Je la connais déjà",
+  suspendue: "Mise de côté",
+};
+
+async function basculerConnue() {
+  const pr = donnees.value.fiche.progression;
+  try {
+    await envoyer("api/revision.php", { action: "connue", fiche_id: donnees.value.fiche.id, connue: pr.etat !== "connue" });
+    await charger();
+  } catch (e) {
+    erreur.value = e.message;
+  }
+}
+
+/** « 2026-12-22 04:00:00 » → date lisible dans la langue de l'interface. */
+const dateLisible = (d) => new Date(d.replace(" ", "T")).toLocaleDateString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA", { day: "numeric", month: "long" });
+
 watch(() => props.id, charger, { immediate: true });
 </script>
 
@@ -34,7 +57,7 @@ watch(() => props.id, charger, { immediate: true });
         <span v-if="donnees.fiche.categorie" class="etiquette">{{ donnees.fiche.categorie }}</span>
         <span v-if="donnees.fiche.evidente" class="etiquette discrete">{{ t("trop évident : pas révisé") }}</span>
       </p>
-      <h1 lang="en">{{ donnees.fiche.terme }}</h1>
+      <h1 lang="en">{{ donnees.fiche.terme }} <BoutonVoix :texte="donnees.fiche.terme" /></h1>
       <p v-if="donnees.fiche.phonetique" class="aide">{{ donnees.fiche.phonetique }}</p>
       <p class="traduction">{{ donnees.fiche.traduction }}</p>
 
@@ -49,11 +72,24 @@ watch(() => props.id, charger, { immediate: true });
         <h2>{{ t("Exemples") }}</h2>
         <ul class="exemples">
           <li v-for="(e, i) in donnees.fiche.exemples" :key="i">
-            <span lang="en">{{ e.phrase }}</span>
+            <span lang="en">{{ e.phrase }}</span> <BoutonVoix :texte="e.phrase" />
             <small v-if="e.traduction">{{ e.traduction }}</small>
           </li>
         </ul>
       </template>
+
+      <div class="ma-progression">
+        <p>
+          <strong>{{ t("Pour moi :") }}</strong> {{ t(ETATS[donnees.fiche.progression.etat] || donnees.fiche.progression.etat) }}
+          <template v-if="donnees.fiche.progression.prochaine_le && donnees.fiche.progression.etat !== 'connue'">
+            · {{ t("prochaine révision le {0}", dateLisible(donnees.fiche.progression.prochaine_le)) }}
+          </template>
+          <template v-if="donnees.fiche.progression.repetitions"> · {{ t("{0} réponses, {1} oublis", donnees.fiche.progression.repetitions, donnees.fiche.progression.oublis) }}</template>
+        </p>
+        <button type="button" class="secondaire" @click="basculerConnue">
+          {{ donnees.fiche.progression.etat === "connue" ? t("Remettre dans mes révisions") : t("Je connais déjà") }}
+        </button>
+      </div>
 
       <div v-if="donnees.paquet.modifiable" class="barre-actions">
         <RouterLink class="bouton" :to="{ name: 'modifier-fiche', params: { id: donnees.fiche.id } }">{{ t("Modifier la fiche") }}</RouterLink>

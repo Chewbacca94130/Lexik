@@ -1,0 +1,319 @@
+<script setup>
+// Séance de révision du jour : découverte des nouvelles fiches, QCM, saisie, phrase à trous,
+// puis une note de 1 à 4 après chaque réponse (révision espacée calculée par le serveur).
+import { ref, computed, nextTick, onMounted, onBeforeUnmount } from "vue";
+import { lire, envoyer } from "../api.js";
+import { t } from "../i18n.js";
+import { TYPES } from "../libelles.js";
+import { verifier, phraseATrous } from "../verification.js";
+import { parler } from "../voix.js";
+import BoutonVoix from "../composants/BoutonVoix.vue";
+
+const NOTES = [
+  { valeur: 1, libelle: "À revoir" },
+  { valeur: 2, libelle: "Difficile" },
+  { valeur: 3, libelle: "Bien" },
+  { valeur: 4, libelle: "Facile" },
+];
+// SUPPOSITION : une fiche ratée revient au plus 3 fois dans la même séance, puis attend la prochaine.
+const MAX_PASSAGES = 3;
+
+const chargement = ref(true);
+const erreur = ref("");
+const file = ref([]);          // étapes à venir : { fiche, exercice, sens, passage }
+const position = ref(0);
+const phase = ref("question"); // question | correction | fin
+const saisie = ref("");
+const resultat = ref(null);    // { statut: exact|presque|faux, reponse, attendu, choix? }
+const noteSuggeree = ref(3);
+const envoiEnCours = ref(false);
+const bilan = ref({ reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() });
+const objectif = ref({ objectif: 0, faites: 0 });
+const champSaisie = ref(null);
+let debutQuestion = Date.now();
+
+const etape = computed(() => file.value[position.value] || null);
+const fiche = computed(() => etape.value?.fiche || null);
+const total = computed(() => file.value.length);
+const trous = computed(() => {
+  if (etape.value?.exercice !== "trous") return null;
+  for (const e of fiche.value.exemples) {
+    const r = phraseATrous(e.phrase, fiche.value.terme);
+    if (r) return { ...r, traduction: e.traduction };
+  }
+  return null;
+});
+const choixQcm = computed(() => etape.value?.choix || []);
+const pourcentage = computed(() => (bilan.value.reponses ? Math.round((100 * bilan.value.justes) / bilan.value.reponses) : 0));
+const duree = computed(() => Math.max(1, Math.round((Date.now() - bilan.value.debut) / 60000)));
+
+const melanger = (liste) => liste.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+const premierSens = (traduction) => traduction.split("/")[0].trim();
+
+/** Choix de l'exercice selon le stade de la fiche. */
+function exercicePour(f, passage = 0) {
+  if (f.etat === "nouvelle") return { exercice: "decouverte", sens: "en-fr" };
+  if (passage > 0 || f.etat !== "revision" || f.repetitions < 2) return { exercice: "qcm", sens: "en-fr" };
+  // En révision : on alterne la saisie du français, la saisie de l'anglais et la phrase à trous.
+  const tour = f.repetitions % 3;
+  if (tour === 1 && f.exemples.some((e) => phraseATrous(e.phrase, f.terme))) return { exercice: "trous", sens: "fr-en" };
+  if (tour === 2) return { exercice: "saisie", sens: "fr-en" };
+  return { exercice: "saisie", sens: "en-fr" };
+}
+
+function creerEtape(f, exercice, sens, passage = 0) {
+  const etapeCree = { fiche: f, exercice, sens, passage };
+  if (exercice === "qcm") {
+    etapeCree.choix = melanger([premierSens(f.traduction), ...f.leurres.traductions.slice(0, 3)]);
+  }
+  return etapeCree;
+}
+
+/** Ajoute une étape quelques fiches plus loin (ou à la fin si la séance est courte). */
+function insererPlusLoin(etapeCree, ecart) {
+  const indice = Math.min(file.value.length, position.value + ecart);
+  file.value.splice(indice, 0, etapeCree);
+}
+
+onMounted(async () => {
+  try {
+    const r = await lire("api/revision.php?action=seance");
+    file.value = r.fiches.map((f) => {
+      const { exercice, sens } = exercicePour(f);
+      return creerEtape(f, exercice, sens);
+    });
+    objectif.value = { objectif: r.objectif, faites: r.reponses_du_jour };
+    if (!file.value.length) phase.value = "fin";
+    preparerQuestion();
+  } catch (e) {
+    erreur.value = e.message;
+  } finally {
+    chargement.value = false;
+  }
+  window.addEventListener("keydown", raccourcis);
+});
+onBeforeUnmount(() => window.removeEventListener("keydown", raccourcis));
+
+async function preparerQuestion() {
+  saisie.value = "";
+  resultat.value = null;
+  debutQuestion = Date.now();
+  await nextTick();
+  champSaisie.value?.focus();
+}
+
+/** Nouvelle fiche vue : elle sera interrogée en QCM un peu plus loin. */
+async function apresDecouverte() {
+  const f = fiche.value;
+  envoiEnCours.value = true;
+  try {
+    await envoyer("api/revision.php", { action: "decouverte", fiche_id: f.id });
+    bilan.value.nouvelles++;
+    f.etat = "apprentissage";
+    insererPlusLoin(creerEtape(f, "qcm", "en-fr"), 3);
+    suivante();
+  } catch (e) {
+    erreur.value = e.message;
+  } finally {
+    envoiEnCours.value = false;
+  }
+}
+
+async function jeConnais() {
+  envoiEnCours.value = true;
+  try {
+    await envoyer("api/revision.php", { action: "connue", fiche_id: fiche.value.id, connue: true });
+    suivante();
+  } catch (e) {
+    erreur.value = e.message;
+  } finally {
+    envoiEnCours.value = false;
+  }
+}
+
+function corriger(statut, reponse, attendu) {
+  resultat.value = { statut, reponse, attendu };
+  noteSuggeree.value = statut === "faux" ? 1 : statut === "presque" ? 2 : 3;
+  phase.value = "correction";
+  if (etape.value.sens === "fr-en" || etape.value.exercice === "qcm") parler(fiche.value.terme);
+}
+
+function choisir(choix) {
+  if (phase.value !== "question") return;
+  const juste = choix === premierSens(fiche.value.traduction);
+  corriger(juste ? "exact" : "faux", choix, fiche.value.traduction);
+}
+
+function validerSaisie() {
+  if (phase.value !== "question") return;
+  const f = fiche.value;
+  let attendu;
+  let langue;
+  if (etape.value.exercice === "trous") { attendu = trous.value?.reponse || f.terme; langue = "en"; }
+  else if (etape.value.sens === "fr-en") { attendu = f.terme; langue = "en"; }
+  else { attendu = f.traduction; langue = "fr"; }
+  corriger(verifier(saisie.value, attendu, langue), saisie.value, attendu);
+}
+
+async function noter(note) {
+  if (phase.value !== "correction" || envoiEnCours.value) return;
+  envoiEnCours.value = true;
+  const e = etape.value;
+  try {
+    const r = await envoyer("api/revision.php", {
+      action: "repondre", fiche_id: e.fiche.id, note, exercice: e.exercice, sens: e.sens,
+      juste: resultat.value.statut !== "faux", reponse: resultat.value.reponse || "", duree_ms: Date.now() - debutQuestion,
+    });
+    bilan.value.reponses++;
+    objectif.value.faites++;
+    if (resultat.value.statut !== "faux") bilan.value.justes++;
+    if (r.a_revoir && e.passage + 1 < MAX_PASSAGES) {
+      e.fiche.etat = r.etat;
+      insererPlusLoin(creerEtape(e.fiche, "qcm", "en-fr", e.passage + 1), 4);
+    }
+    suivante();
+  } catch (err) {
+    erreur.value = err.message;
+  } finally {
+    envoiEnCours.value = false;
+  }
+}
+
+function suivante() {
+  position.value++;
+  if (position.value >= file.value.length) {
+    phase.value = "fin";
+    envoyer("api/revision.php", { action: "fin", reponses: bilan.value.reponses, justes: bilan.value.justes }).catch(() => {});
+    return;
+  }
+  phase.value = "question";
+  preparerQuestion();
+}
+
+/** Clavier : 1 à 4 pour noter, Entrée pour la note suggérée, 1 à 4 aussi pour les choix du QCM. */
+function raccourcis(ev) {
+  if (ev.target.tagName === "INPUT" && phase.value === "question") return;
+  if (phase.value === "correction") {
+    if (["1", "2", "3", "4"].includes(ev.key)) { ev.preventDefault(); noter(Number(ev.key)); }
+    else if (ev.key === "Enter") { ev.preventDefault(); noter(noteSuggeree.value); }
+  } else if (phase.value === "question" && etape.value?.exercice === "qcm" && ["1", "2", "3", "4"].includes(ev.key)) {
+    const c = choixQcm.value[Number(ev.key) - 1];
+    if (c) { ev.preventDefault(); choisir(c); }
+  }
+}
+</script>
+
+<template>
+  <section class="revision">
+    <p v-if="erreur" class="message-erreur">{{ erreur }}</p>
+    <p v-if="chargement" class="chargement">{{ t("Chargement…") }}</p>
+
+    <!-- Fin de séance -->
+    <div v-else-if="phase === 'fin'" class="carte bilan">
+      <template v-if="bilan.reponses || bilan.nouvelles">
+        <h1>{{ t("Séance terminée !") }}</h1>
+        <div class="tuiles">
+          <div class="tuile"><strong>{{ bilan.reponses }}</strong><span>{{ t("réponses") }}</span></div>
+          <div class="tuile"><strong>{{ pourcentage }} %</strong><span>{{ t("de bonnes réponses") }}</span></div>
+          <div class="tuile"><strong>{{ bilan.nouvelles }}</strong><span>{{ t("nouvelles fiches découvertes") }}</span></div>
+          <div class="tuile"><strong>{{ duree }}</strong><span>{{ t("minutes") }}</span></div>
+        </div>
+      </template>
+      <template v-else>
+        <h1>{{ t("Rien à réviser pour l’instant") }}</h1>
+        <p class="aide">{{ t("Toutes vos révisions sont à jour. Revenez demain, ou augmentez le nombre de nouvelles fiches par jour dans vos réglages.") }}</p>
+      </template>
+      <p v-if="objectif.objectif" class="aide">{{ t("Objectif du jour : {0} réponses sur {1}.", objectif.faites, objectif.objectif) }}</p>
+      <div class="barre-actions">
+        <RouterLink class="bouton" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
+        <RouterLink class="bouton secondaire" :to="{ name: 'reglages' }">{{ t("Réglages") }}</RouterLink>
+      </div>
+    </div>
+
+    <template v-else-if="etape">
+      <div class="progres" role="progressbar" :aria-valuenow="position" aria-valuemin="0" :aria-valuemax="total">
+        <div :style="{ width: (100 * position / total) + '%' }"></div>
+      </div>
+      <p class="aide compteur">{{ t("Fiche {0} sur {1}", position + 1, total) }}</p>
+
+      <!-- Découverte d'une nouvelle fiche -->
+      <article v-if="etape.exercice === 'decouverte'" class="carte fiche">
+        <p class="etiquettes"><span class="etiquette nouvelle">{{ t("Nouvelle fiche") }}</span><span class="etiquette">{{ t(TYPES[fiche.type] || fiche.type) }}</span></p>
+        <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+        <p v-if="fiche.phonetique" class="aide">{{ fiche.phonetique }}</p>
+        <p class="traduction">{{ fiche.traduction }}</p>
+        <dl>
+          <template v-if="fiche.sens_litteral"><dt>{{ t("Mot à mot") }}</dt><dd>{{ fiche.sens_litteral }}</dd></template>
+          <template v-if="fiche.sens_reel"><dt>{{ t("Ce que ça veut dire") }}</dt><dd>{{ fiche.sens_reel }}</dd></template>
+          <template v-if="fiche.equivalent"><dt>{{ t("Équivalent en français") }}</dt><dd>{{ fiche.equivalent }}</dd></template>
+          <template v-if="fiche.notes"><dt>{{ t("Notes") }}</dt><dd>{{ fiche.notes }}</dd></template>
+        </dl>
+        <ul v-if="fiche.exemples.length" class="exemples">
+          <li v-for="(e, i) in fiche.exemples" :key="i"><span lang="en">{{ e.phrase }}</span> <BoutonVoix :texte="e.phrase" /><small v-if="e.traduction">{{ e.traduction }}</small></li>
+        </ul>
+        <div class="barre-actions">
+          <button type="button" :disabled="envoiEnCours" @click="apresDecouverte">{{ t("Continuer") }}</button>
+          <button type="button" class="secondaire" :disabled="envoiEnCours" @click="jeConnais">{{ t("Je connais déjà") }}</button>
+        </div>
+      </article>
+
+      <!-- Questions -->
+      <article v-else class="carte question">
+        <template v-if="etape.exercice === 'qcm'">
+          <p class="consigne">{{ t("Que veut dire :") }}</p>
+          <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+          <div class="choix">
+            <button v-for="(c, i) in choixQcm" :key="c" type="button"
+                    :class="{ bon: phase === 'correction' && c === resultat.attendu.split('/')[0].trim(), mauvais: phase === 'correction' && c === resultat.reponse && resultat.statut === 'faux' }"
+                    :disabled="phase !== 'question'" @click="choisir(c)">
+              <span class="touche">{{ i + 1 }}</span> {{ c }}
+            </button>
+          </div>
+        </template>
+
+        <form v-else @submit.prevent="validerSaisie">
+          <template v-if="etape.exercice === 'trous' && trous">
+            <p class="consigne">{{ t("Complétez la phrase en anglais :") }}</p>
+            <p class="phrase-trous" lang="en">{{ trous.texte }}</p>
+            <p class="aide">{{ trous.traduction || fiche.traduction }}</p>
+          </template>
+          <template v-else-if="etape.sens === 'fr-en'">
+            <p class="consigne">{{ t("Comment dit-on en anglais :") }}</p>
+            <h1>{{ fiche.traduction }}</h1>
+          </template>
+          <template v-else>
+            <p class="consigne">{{ t("Traduisez en français :") }}</p>
+            <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+          </template>
+          <label class="visuellement-cache" for="reponse">{{ t("Votre réponse") }}</label>
+          <input id="reponse" ref="champSaisie" v-model="saisie" :lang="etape.sens === 'fr-en' ? 'en' : 'fr'" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 :readonly="phase !== 'question'" :placeholder="t('Votre réponse')">
+          <div v-if="phase === 'question'" class="barre-actions">
+            <button type="submit">{{ t("Valider") }}</button>
+            <button type="button" class="secondaire" @click="corriger('faux', '', etape.sens === 'fr-en' || etape.exercice === 'trous' ? fiche.terme : fiche.traduction)">{{ t("Je ne sais pas") }}</button>
+          </div>
+        </form>
+
+        <!-- Correction et note -->
+        <div v-if="phase === 'correction'" class="correction" :class="resultat.statut">
+          <p class="verdict">
+            <template v-if="resultat.statut === 'exact'">{{ t("Bonne réponse !") }}</template>
+            <template v-else-if="resultat.statut === 'presque'">{{ t("Presque ! Attention à l’orthographe.") }}</template>
+            <template v-else>{{ t("Pas tout à fait.") }}</template>
+          </p>
+          <p><span lang="en"><strong>{{ fiche.terme }}</strong></span> <BoutonVoix :texte="fiche.terme" /> = {{ fiche.traduction }}</p>
+          <p v-if="fiche.sens_reel" class="aide">{{ fiche.sens_reel }}</p>
+          <p v-if="fiche.exemples.length" class="aide" lang="en">« {{ fiche.exemples[0].phrase }} »</p>
+          <p class="consigne">{{ t("C’était comment ?") }}</p>
+          <div class="notes">
+            <button v-for="n in NOTES" :key="n.valeur" type="button" :class="['note-' + n.valeur, { suggeree: n.valeur === noteSuggeree }]"
+                    :disabled="envoiEnCours" @click="noter(n.valeur)">
+              <span class="touche">{{ n.valeur }}</span> {{ t(n.libelle) }}
+            </button>
+          </div>
+          <p class="aide">{{ t("La note fixe la date de la prochaine révision : plus c’était facile, plus elle sera lointaine.") }}</p>
+        </div>
+      </article>
+    </template>
+  </section>
+</template>

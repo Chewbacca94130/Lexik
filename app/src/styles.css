@@ -77,3 +77,40 @@ legend { color: var(--doux); font-size: .95rem; padding: 0 .3rem; }
 .avertissement { border-left-color: #c77700; }
 .avertissement ul { margin: .4rem 0 .8rem; padding-left: 1.1rem; }
 button.lien:hover { background: none; color: var(--accent-fonce); }
+
+/* Version 0.3 : révisions */
+.message-ok { color: #1b7a3a; margin: 0; }
+.bouton.secondaire { background: #e7ebf5; color: var(--encre); }
+.bouton.secondaire:hover { background: #d7ddeb; }
+.bouton-voix { background: none; padding: 0 .2rem; font-size: 1.05rem; vertical-align: middle; }
+.bouton-voix:hover { background: #e7ebf5; }
+.seance-du-jour { margin-bottom: 1rem; }
+.seance-du-jour .grand { font-size: 1.25rem; font-weight: 600; margin: .2rem 0 .8rem; }
+.progres { height: 8px; background: #e7ebf5; border-radius: 999px; overflow: hidden; }
+.progres > div { height: 100%; background: var(--accent); transition: width .3s; }
+.objectif { display: grid; gap: .3rem; }
+.compteur { text-align: right; margin: .3rem 0 .6rem; }
+.question h1, .fiche h1 { overflow-wrap: anywhere; }
+.consigne { color: var(--doux); margin: 0 0 .3rem; }
+.choix { display: grid; gap: .5rem; margin-top: 1rem; }
+.choix button, .notes button { background: #fff; color: var(--encre); border: 1px solid var(--ligne); text-align: left; font-weight: 500; }
+.choix button:hover:not(:disabled), .notes button:hover:not(:disabled) { background: #eef2fc; }
+.choix button:disabled { cursor: default; opacity: 1; }
+.choix button.bon { border-color: #1b7a3a; background: #e6f4ea; }
+.choix button.mauvais { border-color: var(--erreur); background: #fdecea; }
+.touche { display: inline-block; min-width: 1.4em; text-align: center; font-size: .8rem; color: var(--doux); border: 1px solid var(--ligne); border-radius: 5px; margin-right: .3rem; }
+.phrase-trous { font-size: 1.25rem; }
+.correction { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ligne); }
+.correction .verdict { font-weight: 700; font-size: 1.1rem; }
+.correction.exact .verdict { color: #1b7a3a; }
+.correction.presque .verdict { color: #a15c00; }
+.correction.faux .verdict { color: var(--erreur); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .5rem; }
+.notes button.suggeree { outline: 2px solid var(--accent); outline-offset: 1px; }
+.notes .note-1 { border-color: #f1b5ae; }
+.notes .note-4 { border-color: #a9d8b8; }
+.etiquette.nouvelle { background: #dfe8ff; }
+.ma-progression { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--ligne); }
+.ma-progression p { margin: 0 0 .6rem; }
+label.etude { margin: .5rem 0; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

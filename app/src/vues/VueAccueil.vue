@@ -25,15 +25,25 @@ onMounted(async () => {
 
     <p v-if="erreur" class="message-erreur">{{ erreur }}</p>
     <template v-else-if="resume">
+      <div class="carte seance-du-jour">
+        <h2>{{ t("Aujourd’hui") }}</h2>
+        <p v-if="resume.aujourdhui.revisions || resume.aujourdhui.nouvelles" class="grand">
+          {{ t("{0} révisions et {1} nouvelles fiches", resume.aujourdhui.revisions, resume.aujourdhui.nouvelles) }}
+        </p>
+        <p v-else class="grand">{{ t("Tout est à jour, bravo !") }}</p>
+        <div class="objectif">
+          <div class="progres"><div :style="{ width: Math.min(100, 100 * resume.aujourdhui.reponses / Math.max(1, resume.aujourdhui.objectif)) + '%' }"></div></div>
+          <span class="aide">{{ t("Objectif du jour : {0} réponses sur {1}.", resume.aujourdhui.reponses, resume.aujourdhui.objectif) }}</span>
+        </div>
+        <div class="barre-actions">
+          <RouterLink v-if="resume.aujourdhui.revisions || resume.aujourdhui.nouvelles" class="bouton" :to="{ name: 'revision' }">{{ t("Commencer la séance") }}</RouterLink>
+          <RouterLink class="bouton secondaire" :to="{ name: 'vocabulaire' }">{{ t("Parcourir le vocabulaire") }}</RouterLink>
+        </div>
+      </div>
       <div class="tuiles">
         <div class="tuile"><strong>{{ aApprendre }}</strong><span>{{ t("fiches à apprendre") }}</span></div>
         <div class="tuile"><strong>{{ resume.paquets.length }}</strong><span>{{ t("paquets") }}</span></div>
         <div class="tuile"><strong>{{ resume.total_evidentes }}</strong><span>{{ t("mots trop évidents mis de côté") }}</span></div>
-      </div>
-      <div class="encadre">
-        <strong>{{ t("Bientôt : la session de révision du jour.") }}</strong>
-        {{ t("En attendant, vous pouvez parcourir le vocabulaire et créer vos propres fiches.") }}
-        <RouterLink :to="{ name: 'vocabulaire' }">{{ t("Aller au vocabulaire") }}</RouterLink>
       </div>
       <h2>{{ t("Paquets") }}</h2>
       <ul class="liste-paquets">
