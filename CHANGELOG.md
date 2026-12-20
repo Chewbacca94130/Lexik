@@ -1,5 +1,19 @@
 # Journal des versions — Lexik
 
+## Version 0.62 (en préparation, 20 décembre 2026) : ordre aléatoire et choix des thèmes de la séance
+
+- **Ordre aléatoire** : les fiches d'une séance arrivent maintenant dans le désordre. Les nouvelles fiches sont tirées au hasard dans les thèmes de la séance (avant, elles arrivaient par ordre alphabétique), et les révisions du jour sont mélangées (les plus en retard restent prioritaires quand il y en a plus de 100).
+- **Choisir les thèmes de la séance** : sur l'accueil, sous « Aujourd'hui », le lien *Thèmes de la séance* ouvre la liste des thèmes. Cochez-en un ou plusieurs (un groupe de thèmes) : les chiffres du jour et la séance ne portent plus que sur eux, « Apprendre 10 fiches de plus » aussi. Le choix est retenu sur l'appareil, pour chaque membre. *Revenir à tous mes thèmes* (ou tout décocher) reprend tous les thèmes que vous étudiez.
+- On peut aussi cocher un thème qu'on n'étudie pas d'habitude, pour une séance ponctuelle. La séance « mes mots ratés » reste sur tous les thèmes.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/accueil.php`, `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+
 ## Version 0.61 (20 décembre 2026) : continuer après les nouvelles fiches du jour
 
 Après les 10 nouvelles fiches du jour, Lexik n'avait plus rien à proposer avant le lendemain.
