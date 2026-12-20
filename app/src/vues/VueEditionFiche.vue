@@ -104,11 +104,12 @@ function retour() {
             <option v-for="(libelle, cle) in TYPES" :key="cle" :value="cle">{{ t(libelle) }}</option>
           </select>
         </label>
-        <label>{{ t("Paquet") }}
+        <label>{{ t("Thème") }}
           <select v-model="fiche.paquet_id">
             <option v-for="p in paquets" :key="p.id" :value="p.id">{{ p.nom }}</option>
           </select>
         </label>
+        <label>{{ t("Sous-thème") }}<input v-model="fiche.categorie" maxlength="60" :placeholder="t('ex. Finance')"></label>
       </div>
       <p v-if="fiche.type === 'faux_ami'" class="aide">{{ t("Un faux ami ressemble au français mais veut dire autre chose : il n’est jamais mis de côté comme « trop évident ».") }}</p>
 
@@ -145,7 +146,6 @@ function retour() {
               <option v-for="n in NIVEAUX" :key="n" :value="n">{{ n || t("Non précisé") }}</option>
             </select>
           </label>
-          <label>{{ t("Thème") }}<input v-model="fiche.categorie" maxlength="60" :placeholder="t('ex. Finance')"></label>
         </div>
         <label>{{ t("Prononciation") }}<input v-model="fiche.phonetique" maxlength="120" placeholder="/aɪs/"></label>
         <label>{{ t("Notes") }}<textarea v-model="fiche.notes" maxlength="1000" rows="3"></textarea></label>

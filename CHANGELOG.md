@@ -1,5 +1,27 @@
 # Journal des versions — Lexik
 
+## Version 0.43 (en préparation, 20 décembre 2026) : 12 grands thèmes
+
+Les 122 paquets communs étaient trop nombreux : ils sont regroupés en 12 grands thèmes, et le mot « paquet » disparaît.
+
+- **12 thèmes** : *Expressions et idiomes*, *Vie quotidienne*, *Cuisine et alimentation*, *Voyages et transports*, *Société et famille*, *Politique, justice et droits*, *Environnement*, *Économie, travail et affaires*, *Science et technologie*, *Santé*, *Sport, loisirs et médias*, *Pays et continents*.
+- **« Paquet » devient « thème »** partout, en français (*topic* en anglais).
+- **Sous-thèmes** : les anciens paquets du livre (*La pauvreté*, *Le recyclage*, *La covid-19*…) deviennent les sous-thèmes de leurs fiches. Sur la page d'un thème, un nouveau filtre **Sous-thème** permet de n'afficher qu'eux. Les sous-thèmes de moins de 5 fiches sont réunis dans *Autres*.
+- **Rien n'est perdu** : les fiches, les exemples et la progression de chacun sont conservés. Les paquets personnels ne bougent pas ; ils s'appellent maintenant thèmes personnels.
+- **« J'étudie ce thème »** : si vous aviez choisi vos paquets, un thème est coché dès que vous étudiiez au moins un de ses anciens paquets. Vos séances peuvent donc proposer plus de nouvelles fiches qu'avant ; décochez les thèmes qui ne vous intéressent pas.
+- **Séances** : les nouvelles fiches arrivent maintenant tous thèmes mélangés (d'abord le dictionnaire de départ, puis le livre dans son ordre), sinon un grand thème bloquerait les autres pendant des semaines. Dans les choix multiples, les mauvaises réponses viennent de préférence du même sous-thème.
+- Dans une fiche, le champ *Thème* s'appelle *Sous-thème* et se trouve à côté du choix du thème.
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin (onglet Importer) : `database/migration_003_grands_themes.sql`. Celle de la 0.41 doit déjà avoir été lancée.
+- Téléverser depuis `site/` :
+  - `index.html`, `icon.svg` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/vocabulaire.php`, `api/revision.php` ;
+  - `admin/evidents.php`, `admin/index.php`, `admin/statistiques.php` ;
+  - `includes/activite.php`, `includes/revision.php`, `includes/roles.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
 ## Version 0.42 (en préparation, 19 décembre 2026) : correction des cases à cocher
 
 - **Cases à cocher lisibles** : depuis la 0.4, le texte à côté des cases (*J'étudie ce paquet*, *Afficher les mots trop évidents*, *Rester connecté sur cet appareil*…) était écrasé dans une colonne très étroite, un mot par ligne. Il s'affiche de nouveau normalement.

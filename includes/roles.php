@@ -7,13 +7,13 @@ require_once __DIR__ . '/langue.php';
 // Pour créer un nouveau rôle, il suffit de l'ajouter ici (aucune migration nécessaire).
 //
 // Décision d'Olivier (19/12/2026) : tout le monde, apprenant compris, peut créer ses propres fiches
-// dans un paquet personnel. Le droit « vocabulaire » concerne le vocabulaire COMMUN à la famille.
+// dans un thème personnel. Le droit « vocabulaire » concerne le vocabulaire COMMUN à la famille.
 // Les libellés sont en français et traduits par t() (includes/langue.php).
 
 const DROITS = [
     'apprendre'    => 'Réviser et suivre sa progression',
-    'fiches_perso' => 'Créer ses propres fiches (paquets personnels)',
-    'vocabulaire'  => 'Ajouter et modifier le vocabulaire commun (fiches et paquets)',
+    'fiches_perso' => 'Créer ses propres fiches (thèmes personnels)',
+    'vocabulaire'  => 'Ajouter et modifier le vocabulaire commun (fiches et thèmes)',
     'valider'      => 'Valider les mots trop évidents et les doublons',
     'membres'      => 'Inviter des membres et changer leurs rôles',
     'statistiques' => 'Voir les statistiques d’utilisation',
@@ -28,7 +28,7 @@ const ROLES = [
     ],
     'contributeur' => [
         'libelle' => 'Contributeur',
-        'description' => 'Apprend et enrichit le vocabulaire commun (fiches, paquets, mots trop évidents).',
+        'description' => 'Apprend et enrichit le vocabulaire commun (fiches, thèmes, mots trop évidents).',
         'droits' => ['apprendre', 'fiches_perso', 'vocabulaire', 'valider'],
     ],
     'apprenant' => [

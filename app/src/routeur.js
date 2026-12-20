@@ -28,8 +28,8 @@ export const routeur = createRouter({
   routes: [
     { path: "/", name: "accueil", component: VueAccueil, meta: { membre: true } },
     { path: "/vocabulaire", name: "vocabulaire", component: VueVocabulaire, meta: { membre: true } },
-    { path: "/paquet/:id", name: "paquet", component: VuePaquet, props: true, meta: { membre: true } },
-    { path: "/paquet/:paquet/nouvelle-fiche", name: "nouvelle-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
+    { path: "/theme/:id", name: "paquet", component: VuePaquet, props: true, meta: { membre: true } },
+    { path: "/theme/:paquet/nouvelle-fiche", name: "nouvelle-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id", name: "fiche", component: VueFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id/modifier", name: "modifier-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
     { path: "/revision", name: "revision", component: VueRevision, props: (r) => ({ mode: r.query.mode === "rates" ? "rates" : "" }), meta: { membre: true } },
