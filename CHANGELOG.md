@@ -9,7 +9,6 @@ Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose m
 - **Toujours relire** : la fiche n'est enregistrée que quand on clique sur *Enregistrer*, après correction si besoin.
 - **Dépenses sous contrôle** : nouvelle page Administration → Réglages → **Aide de l'IA**, où l'administrateur active ou coupe le bouton, choisit le modèle (Opus 5.5 par défaut, Sonnet 5.5 ou Haiku 5.5 moins chers) et fixe un **plafond mensuel** (2 $ US par défaut, soit environ 200 suggestions avec Opus). Une fois le plafond atteint, plus de suggestion jusqu'au 1er du mois suivant. Chaque membre est aussi limité à 50 suggestions par jour.
 - **Suivi** : la même page montre ce qui a été dépensé ce mois-ci, par membre et par mois (coût estimé d'après les jetons). Les suggestions apparaissent aussi dans les statistiques d'utilisation.
-- **Correction d'affichage** : sur ordinateur, les cases à cocher de l'écran d'un paquet (« J'étudie ce paquet », « Afficher les mots trop évidents ») n'avaient plus leur texte sur une ligne depuis la 0.4.
 - **Désactivée tant qu'aucune clé n'est configurée** : sans clé, le bouton n'apparaît pas. La clé reste sur le serveur, elle n'est jamais envoyée au navigateur.
 
 ### Pour la mise en ligne
@@ -22,6 +21,38 @@ Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose m
   - `includes/ia.php` (**nouveau**), `includes/activite.php`, `includes/textes_en.php`, `includes/version.php` ;
   - `CHANGELOG.md`.
 - Ne pas écraser `includes/config.php` : le modifier sur le serveur, à la main.
+
+## Version 0.42 (19 décembre 2026) : correction des cases à cocher
+
+- **Cases à cocher lisibles** : depuis la 0.4, le texte à côté des cases (*J'étudie ce paquet*, *Afficher les mots trop évidents*, *Rester connecté sur cet appareil*…) était écrasé dans une colonne très étroite, un mot par ligne. Il s'affiche de nouveau normalement.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas (celle de la 0.41 doit déjà avoir été lancée).
+- Téléverser depuis `site/` :
+  - `index.html`, `icon.svg` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.41 (19 décembre 2026) : 4 200 mots et expressions par thème
+
+Le vocabulaire du livre thématique d'Olivier entre dans Lexik.
+
+- **116 nouveaux paquets communs**, un par thème du livre, dans le même ordre : *La population mondiale*, *La pauvreté*… jusqu'à *La Chine*. Chaque fiche indique sa grande partie (Les grands problèmes actuels, L'environnement, L'économie, Science et technologie, La santé, Sport et loisirs, Continents et pays).
+- **Environ 4 200 fiches** : mots, expressions et tournures, avec leur traduction. Quand le livre donne plusieurs façons de dire la même chose (« to soar / to spiral / to skyrocket »), elles sont sur la même fiche et chacune est acceptée comme bonne réponse.
+- **Environ 500 exemples traduits**, repris des phrases « Les mots au service des idées » du livre, rattachés à la fiche dont le mot apparaît dans la phrase (2 au plus par fiche).
+- Les termes déjà présents dans un autre paquet ne sont pas ajoutés une deuxième fois.
+- **« to » devant chaque verbe**, pour les distinguer des noms et des adjectifs : c'est le cas de toutes les nouvelles fiches, et 40 verbes du dictionnaire de départ deviennent « to alleviate », « to simmer », « to tidy up »… Comme avant, « to » n'est pas exigé quand on tape la réponse.
+- **Mots trop évidents** : le calcul ignore maintenant « to » et les articles (« a census » / « un recensement »), sinon les mots transparents des nouveaux paquets n'étaient pas repérés. Les scores de toutes les fiches sont recalculés à la prochaine ouverture de l'administration.
+- Les nouvelles fiches arrivent dans les séances **après** celles des paquets existants, au rythme des nouvelles fiches par jour de chacun. Si vous avez choisi vos paquets (case *J'étudie ce paquet*), les nouveaux paquets ne s'ajoutent pas tout seuls : cochez ceux qui vous intéressent.
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin (onglet Importer) : `database/migration_002_vocabulaire_thematique.sql` (environ 600 Ko). Elle ajoute les paquets et les fiches et met « to » devant les verbes ; elle peut être relancée sans créer de doublons.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (reconstruits avec le nouveau numéro de version ; les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/transparence.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
 
 ## Version 0.4 (19 décembre 2026) : écran de progression
 

@@ -42,6 +42,17 @@ function terminaisons_francaises(string $t): string
     return implode(' ', $mots);
 }
 
+/**
+ * Enlève les petits mots de début qui faussent la comparaison : « to » des verbes et articles anglais,
+ * articles français. Ex. « to alleviate » / « soulager », « a census » / « un recensement ».
+ * SUPPOSITION : même liste que les débuts non exigés dans les réponses tapées (app/src/verification.js).
+ */
+function sans_petits_mots(string $t, string $langue): string
+{
+    $motif = $langue === 'en' ? "/^(to |a |an |the )+/" : "/^(le |la |les |l'|un |une |des |du |de la |de l')/";
+    return trim((string) preg_replace($motif, '', $t));
+}
+
 function similarite(string $a, string $b): float
 {
     if ($a === '' || $b === '') return 0.0;
@@ -54,11 +65,11 @@ function similarite(string $a, string $b): float
 /** Score de 0 à 100. La traduction peut proposer plusieurs sens séparés par « / » : on garde le plus proche. */
 function score_transparence(string $terme, string $traduction): int
 {
-    $en = normaliser_terme($terme);
+    $en = sans_petits_mots(normaliser_terme($terme), 'en');
     $enFr = terminaisons_francaises($en);
     $meilleur = 0.0;
     foreach (explode('/', $traduction) as $sens) {
-        $fr = normaliser_terme($sens);
+        $fr = sans_petits_mots(normaliser_terme($sens), 'fr');
         $meilleur = max($meilleur, similarite($en, $fr), similarite($enFr, $fr));
     }
     return (int) round($meilleur * 100);

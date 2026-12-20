@@ -1,15 +1,15 @@
-# Mise en ligne de Lexik 0.5 (mise à jour de la 0.4)
+# Mise en ligne de Lexik 0.5 (mise à jour de la 0.42)
 
 Cette version ajoute l'aide de l'IA pour remplir les fiches (bouton « ✨ Suggérer avec l'IA »), avec un plafond de dépense mensuel. **La base de données ne change pas** : rien à faire dans phpMyAdmin.
 
 | Élément | Rôle |
 |---|---|
-| `site/` | Seulement les fichiers nouveaux ou modifiés depuis la 0.4, à téléverser par FTP |
+| `site/` | Seulement les fichiers nouveaux ou modifiés depuis la 0.42, à téléverser par FTP |
 | `CHANGELOG.md` | Ce qui est nouveau dans cette version (aussi dans `site/`, pour la page Nouveautés) |
 
 ## 1. Sauvegarde (conseillée)
 
-Par FTP, copiez sur votre ordinateur le dossier `assets/`, le fichier `index.html` et `includes/config.php` du serveur. Ils permettent de revenir à la 0.4 en cas de souci.
+Par FTP, copiez sur votre ordinateur le dossier `assets/`, le fichier `index.html` et `includes/config.php` du serveur. Ils permettent de revenir à la 0.42 en cas de souci.
 
 ## 2. Téléverser
 
