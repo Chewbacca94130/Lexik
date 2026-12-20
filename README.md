@@ -22,7 +22,7 @@ livraisons/                      LISEZMOI de chaque version (ordre des étapes d
 ## Installer une nouvelle copie
 
 1. Créer une base MySQL (utf8mb4) chez OVH.
-2. Dans phpMyAdmin, importer `database/schema.sql`, puis `database/donnees_initiales.sql`, puis le vocabulaire thématique `database/migration_002_vocabulaire_thematique.sql` (les autres migrations sont déjà comprises dans `schema.sql`).
+2. Dans phpMyAdmin, importer `database/schema.sql`, puis `database/donnees_initiales.sql`, puis le vocabulaire thématique `database/migration_002_vocabulaire_thematique.sql` et `database/migration_003_grands_themes.sql` (les autres migrations sont déjà comprises dans `schema.sql`).
 3. Copier `includes/config.exemple.php` en `includes/config.php` et le remplir.
 4. Téléverser le contenu du dossier `site/` d'une livraison par FTP, ouvrir le site en HTTPS et créer le compte administrateur.
 

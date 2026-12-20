@@ -9,7 +9,7 @@ calculer_transparences_manquantes();
 $seuil = seuil_transparence();
 $chiffres = [
     t('Membres actifs') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_utilisateurs WHERE actif = 1')->fetchColumn(),
-    t('Paquets') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_paquets')->fetchColumn(),
+    t('Thèmes') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_paquets')->fetchColumn(),
     t('Fiches') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_fiches WHERE actif = 1')->fetchColumn(),
     t('Exemples') => (int) $pdo->query('SELECT COUNT(*) FROM lexik_exemples')->fetchColumn(),
 ];

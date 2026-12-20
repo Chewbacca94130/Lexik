@@ -113,7 +113,7 @@ entete(t('Mots trop évidents'), 'evidents');
     </div>
     <div class="table-defilante"><table class="tableau">
       <thead><tr><th><input type="checkbox" aria-label="<?= h(t('Tout cocher')) ?>" onclick="document.querySelectorAll('.coche').forEach(c => c.checked = this.checked)"></th>
-        <th><?= h(t('Anglais')) ?></th><th><?= h(t('Français')) ?></th><th><?= h(t('Paquet')) ?></th><th><?= h(t('Score')) ?></th><th><?= h(t('Pour cette fiche')) ?></th></tr></thead>
+        <th><?= h(t('Anglais')) ?></th><th><?= h(t('Français')) ?></th><th><?= h(t('Thème')) ?></th><th><?= h(t('Score')) ?></th><th><?= h(t('Pour cette fiche')) ?></th></tr></thead>
       <tbody>
       <?php foreach ($fiches as $f): ?>
         <tr><td><input type="checkbox" class="coche" name="ids[]" value="<?= (int) $f['id'] ?>" <?= $vue === 'a_valider' ? 'checked' : '' ?>></td>

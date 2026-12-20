@@ -43,14 +43,14 @@ onMounted(async () => {
       </div>
       <div class="tuiles">
         <div class="tuile"><strong>{{ aApprendre }}</strong><span>{{ t("fiches à apprendre") }}</span></div>
-        <div class="tuile"><strong>{{ resume.paquets.length }}</strong><span>{{ t("paquets") }}</span></div>
+        <div class="tuile"><strong>{{ resume.paquets.length }}</strong><span>{{ t("thèmes") }}</span></div>
         <div class="tuile"><strong>{{ resume.total_evidentes }}</strong><span>{{ t("mots trop évidents mis de côté") }}</span></div>
       </div>
-      <h2>{{ t("Paquets") }}</h2>
+      <h2>{{ t("Thèmes") }}</h2>
       <ul class="liste-paquets">
         <li v-for="p in resume.paquets" :key="p.id">
           <RouterLink :to="{ name: 'paquet', params: { id: p.id } }"><strong>{{ p.nom }}</strong></RouterLink>
-          <span> · {{ t("{0} fiches", p.fiches - p.evidentes) }}<template v-if="!p.commun"> · {{ t("paquet personnel") }}</template></span>
+          <span> · {{ t("{0} fiches", p.fiches - p.evidentes) }}<template v-if="!p.commun"> · {{ t("thème personnel") }}</template></span>
         </li>
       </ul>
     </template>

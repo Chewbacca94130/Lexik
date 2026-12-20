@@ -17,9 +17,9 @@ const communs = computed(() => donnees.value?.paquets.filter((p) => p.commun) ??
 const miens = computed(() => donnees.value?.paquets.filter((p) => p.a_moi) ?? []);
 const famille = computed(() => donnees.value?.paquets.filter((p) => !p.commun && !p.a_moi) ?? []);
 const groupes = computed(() => [
-  { titre: t("Mes paquets"), liste: miens.value },
-  { titre: t("Paquets communs"), liste: communs.value },
-  { titre: t("Paquets partagés par la famille"), liste: famille.value },
+  { titre: t("Mes thèmes"), liste: miens.value },
+  { titre: t("Thèmes communs"), liste: communs.value },
+  { titre: t("Thèmes partagés par la famille"), liste: famille.value },
 ]);
 
 async function charger() {
@@ -55,23 +55,23 @@ onMounted(charger);
 <template>
   <section>
     <h1>{{ t("Vocabulaire") }}</h1>
-    <p class="aide">{{ t("Consultez les paquets de la famille et ajoutez vos propres fiches.") }}</p>
+    <p class="aide">{{ t("Consultez les thèmes de la famille et ajoutez vos propres fiches.") }}</p>
 
     <p v-if="erreur" class="message-erreur">{{ erreur }}</p>
     <template v-else-if="donnees">
       <div class="barre-actions">
-        <button v-if="donnees.peut_creer_perso" type="button" @click="ouvrirFormulaire(false)">{{ t("Nouveau paquet personnel") }}</button>
-        <button v-if="donnees.peut_creer_commun" type="button" class="secondaire" @click="ouvrirFormulaire(true)">{{ t("Nouveau paquet commun") }}</button>
+        <button v-if="donnees.peut_creer_perso" type="button" @click="ouvrirFormulaire(false)">{{ t("Nouveau thème personnel") }}</button>
+        <button v-if="donnees.peut_creer_commun" type="button" class="secondaire" @click="ouvrirFormulaire(true)">{{ t("Nouveau thème commun") }}</button>
       </div>
 
       <form v-if="formulaire" class="carte" @submit.prevent="creer">
-        <h2>{{ formulaire.commun ? t("Nouveau paquet commun") : t("Nouveau paquet personnel") }}</h2>
+        <h2>{{ formulaire.commun ? t("Nouveau thème commun") : t("Nouveau thème personnel") }}</h2>
         <label>{{ t("Nom") }}<input v-model="formulaire.nom" maxlength="100" required></label>
         <label>{{ t("Description (facultatif)") }}<input v-model="formulaire.description" maxlength="500"></label>
         <label v-if="!formulaire.commun" class="case"><input v-model="formulaire.partage" type="checkbox"> {{ t("Visible par la famille") }}</label>
         <p class="message-erreur">{{ erreurFormulaire }}</p>
         <div class="barre-actions">
-          <button type="submit" :disabled="enCours">{{ t("Créer le paquet") }}</button>
+          <button type="submit" :disabled="enCours">{{ t("Créer le thème") }}</button>
           <button type="button" class="secondaire" @click="formulaire = null">{{ t("Annuler") }}</button>
         </div>
       </form>
@@ -91,7 +91,7 @@ onMounted(charger);
           </ul>
         </template>
       </template>
-      <p v-if="!miens.length && donnees.peut_creer_perso" class="aide">{{ t("Vous n’avez pas encore de paquet personnel. Créez-en un pour y ranger vos propres mots et expressions.") }}</p>
+      <p v-if="!miens.length && donnees.peut_creer_perso" class="aide">{{ t("Vous n’avez pas encore de thème personnel. Créez-en un pour y ranger vos propres mots et expressions.") }}</p>
     </template>
     <p v-else class="chargement">{{ t("Chargement…") }}</p>
   </section>

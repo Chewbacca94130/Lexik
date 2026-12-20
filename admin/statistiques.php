@@ -37,7 +37,8 @@ $parJour = lignes("SELECT DATE(a.cree_le) AS jour, COUNT(DISTINCT a.utilisateur_
 $maxJour = max([1, ...array_map(fn($j) => (int) $j['membres'], $parJour)]);
 
 $appareils = lignes("SELECT a.appareil, COUNT(*) n FROM lexik_activite a WHERE $depuis AND a.type = 'connexion' AND a.appareil <> '' GROUP BY a.appareil ORDER BY n DESC");
-$pages = lignes("SELECT a.cible, COUNT(*) n FROM lexik_activite a WHERE $depuis AND a.type = 'page' GROUP BY a.cible ORDER BY n DESC LIMIT 10");
+// Avant la 0.43, la page d'un thème était enregistrée sous le nom « paquet ».
+$pages = lignes("SELECT IF(a.cible = 'paquet', 'theme', a.cible) AS page, COUNT(*) n FROM lexik_activite a WHERE $depuis AND a.type = 'page' GROUP BY page ORDER BY n DESC LIMIT 10");
 $journal = lignes("SELECT a.cree_le, a.type, a.cible, a.appareil, u.nom FROM lexik_activite a LEFT JOIN lexik_utilisateurs u ON u.id = a.utilisateur_id
   WHERE a.type <> 'page' ORDER BY a.id DESC LIMIT 40");
 
@@ -82,7 +83,7 @@ entete(t('Statistiques d’utilisation'), 'statistiques');
   </section>
   <section><h2><?= h(t('Écrans les plus ouverts')) ?></h2>
     <?php if (!$pages): ?><p>—</p><?php endif; ?>
-    <ul class="liste-puces"><?php foreach ($pages as $p): ?><li><?= h($p['cible']) ?> : <?= (int) $p['n'] ?></li><?php endforeach; ?></ul>
+    <ul class="liste-puces"><?php foreach ($pages as $p): ?><li><?= h($p['page']) ?> : <?= (int) $p['n'] ?></li><?php endforeach; ?></ul>
   </section>
 </div>
 

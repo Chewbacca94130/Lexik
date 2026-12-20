@@ -109,7 +109,7 @@ if ($action === 'connue') {
 
 if ($action === 'etudier') {
     $p = paquet_visible($m, (int) ($d['paquet_id'] ?? 0));
-    if (!$p) erreur(t('Ce paquet n’existe pas ou n’est pas visible.'), 404);
+    if (!$p) erreur(t('Ce thème n’existe pas ou n’est pas visible.'), 404);
     if (!empty($d['etudier'])) {
         // Premier choix : on part de la sélection par défaut (paquets communs + les siens) pour ne rien retirer par surprise.
         if (!paquets_choisis($m)) {

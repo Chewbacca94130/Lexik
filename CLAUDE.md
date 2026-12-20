@@ -37,8 +37,9 @@
 
 ## Base de données
 - **Toutes les tables commencent par `lexik_`** (décision d'Olivier, 19/12/2026) : la base OVH contient aussi les données du site debacker.ca. Toute nouvelle table, requête ou migration doit utiliser ce préfixe, et ne jamais toucher à une table sans ce préfixe.
-- Nouvelle installation : `database/schema.sql`, `database/donnees_initiales.sql`, puis `database/migration_002_vocabulaire_thematique.sql` (vocabulaire thématique, données seulement, généré par `outils/generer_vocabulaire_thematique.py`).
-- Toute modification de structure = nouvelle migration `database/migration_NNN_sujet.sql` (à partir de 002), numérotée à la suite ; vérifier le dernier numéro sur `main` et dans les PR ouvertes. Mettre aussi à jour `schema.sql`.
+- Nouvelle installation : `database/schema.sql`, `database/donnees_initiales.sql`, puis `database/migration_002_vocabulaire_thematique.sql` (vocabulaire thématique, données seulement, généré par `outils/generer_vocabulaire_thematique.py`) et `database/migration_003_grands_themes.sql` (regroupement en 12 thèmes).
+- **Vocabulaire de l'interface** : on dit « thème » (*topic*), jamais « paquet » (décision d'Olivier, 20/12/2026). Dans le code et la base, le nom technique reste `paquet` (`lexik_paquets`, `paquet_id`). Le « sous-thème » d'une fiche est la colonne `categorie`.
+- Toute modification de structure = nouvelle migration `database/migration_NNN_sujet.sql` (à partir de 004), numérotée à la suite ; vérifier le dernier numéro sur `main` et dans les PR ouvertes. Mettre aussi à jour `schema.sql`.
 - En-tête de migration : à exécuter une fois dans phpMyAdmin, **avant** de téléverser le code.
 
 ## Statistiques d'utilisation

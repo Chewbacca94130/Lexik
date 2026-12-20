@@ -14,7 +14,7 @@ require_once __DIR__ . '/fsrs.php';
 const MAX_REVISIONS_SEANCE = 100;
 
 /**
- * Paquets étudiés par le membre : ceux qu'il a choisis (« Étudier ce paquet »).
+ * Paquets étudiés par le membre : ceux qu'il a choisis (« J'étudie ce thème »).
  * SUPPOSITION : tant qu'il n'en a choisi aucun, il étudie tous les paquets communs et ses propres paquets.
  */
 function paquets_etudies(array $m): array
@@ -115,7 +115,7 @@ function fiches_pour_seance(array $idsFiches): array
 }
 
 /**
- * Trois mauvaises réponses plausibles pour le QCM : d'autres fiches du même paquet, de préférence du même type.
+ * Trois mauvaises réponses plausibles pour le QCM : d'autres fiches du même thème, de préférence du même type puis du même sous-thème.
  * Renvoie ['traductions' => [...], 'termes' => [...]].
  */
 function leurres(array $fiche, int $nombre = 3): array
@@ -123,9 +123,9 @@ function leurres(array $fiche, int $nombre = 3): array
     $st = db()->prepare(
         "SELECT terme, traduction FROM lexik_fiches
          WHERE actif = 1 AND id <> ? AND paquet_id = ? AND traduction <> ? AND terme <> ?
-         ORDER BY (type = ?) DESC, RAND() LIMIT 12"
+         ORDER BY (type = ?) DESC, (categorie = ?) DESC, RAND() LIMIT 12"
     );
-    $st->execute([$fiche['id'], $fiche['paquet_id'], $fiche['traduction'], $fiche['terme'], $fiche['type']]);
+    $st->execute([$fiche['id'], $fiche['paquet_id'], $fiche['traduction'], $fiche['terme'], $fiche['type'], $fiche['categorie']]);
     $lignes = $st->fetchAll();
     if (count($lignes) < $nombre) {
         // Petit paquet : on complète avec des fiches communes.
@@ -165,13 +165,13 @@ function construire_seance(array $m): array
     $reste = max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
     $nouvelles = [];
     if ($reste > 0) {
-        // Nouvelles fiches : paquet par paquet dans l'ordre, puis dans l'ordre de création.
+        // Nouvelles fiches : dans l'ordre de création, tous thèmes mélangés (un grand thème peut contenir plusieurs centaines de fiches :
+        // thème par thème, les autres attendraient des semaines).
         $st = $pdo->prepare(
             "SELECT f.id AS fiche_id FROM lexik_fiches f
-             JOIN lexik_paquets p ON p.id = f.paquet_id
              LEFT JOIN lexik_progression pr ON pr.fiche_id = f.id AND pr.utilisateur_id = ?
              WHERE f.actif = 1 AND f.paquet_id IN ($liste) AND $pasEvidente AND (pr.fiche_id IS NULL OR pr.etat = 'nouvelle')
-             ORDER BY p.position, p.id, f.id LIMIT $reste"
+             ORDER BY f.id LIMIT $reste"
         );
         $st->execute([$m['id']]);
         $nouvelles = $st->fetchAll();

@@ -126,6 +126,7 @@ label.etude { margin: .5rem 0; }
 .etape-3 { background: #1a2f73; }
 .etats-paquets { display: grid; gap: .55rem; background: var(--carte); border: 1px solid var(--ligne); border-radius: 12px; padding: 1rem; }
 .ligne-etat { display: grid; grid-template-columns: minmax(90px, 9rem) 1fr auto; gap: .6rem; align-items: center; font-size: .92rem; }
+@media (min-width: 700px) { .ligne-etat { grid-template-columns: 14.5rem 1fr auto; } }
 .ligne-etat .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ligne-etat.total { font-weight: 600; padding-bottom: .5rem; border-bottom: 1px solid var(--ligne); }
 .ligne-etat .chiffres { color: var(--doux); font-variant-numeric: tabular-nums; font-size: .85rem; }
