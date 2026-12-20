@@ -62,6 +62,8 @@ function profil_public(array $m): array
             'objectif_quotidien' => (int) $m['objectif_quotidien'],
             'accent' => $m['accent'],
             'afficher_transparents' => (bool) $m['afficher_transparents'],
+            'sens_revision' => $m['sens_revision'] ?? 'alterne',
+            'taille_groupe' => (int) ($m['taille_groupe'] ?? 3),
         ],
     ];
 }

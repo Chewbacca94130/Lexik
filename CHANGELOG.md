@@ -1,5 +1,22 @@
 # Journal des versions — Lexik
 
+## Version 0.63 (en préparation, 20 décembre 2026) : sens des questions et nouvelles fiches par groupes
+
+Deux nouveaux réglages dans **Réglages**, propres à chaque membre.
+
+- **Sens des questions** : *Alterner anglais → français et français → anglais* (le réglage par défaut), *Toujours anglais → français* ou *Toujours français → anglais*. Il s'applique aux choix multiples (en français → anglais : on voit le mot français et on choisit le mot anglais), aux traductions à taper, aux exercices sur les expressions et aux phrases à trous (qui sont en français → anglais). En mode alterné, même les choix multiples changent de sens d'une fois à l'autre. La dictée reste proposée dans tous les cas, sauf si on coupe le son.
+- **Nouvelles fiches apprises à la suite** (de 1 à 10, 3 par défaut) : on découvre ce nombre de nouvelles fiches l'une après l'autre, puis Lexik pose une question sur chacune (dans le désordre) avant de passer au groupe suivant. Avec 1, chaque fiche est interrogée tout de suite après sa découverte. « Je connais déjà » retire la fiche du groupe.
+- Le nombre de nouvelles fiches par jour se règle toujours au même endroit (*Nouvelles fiches par jour*).
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin : `base/migration_004_sens_et_groupes.sql` (ajoute deux colonnes à `lexik_utilisateurs`, peut être relancée sans danger). Sans elle, la connexion ne marche plus avec le nouveau code.
+- Puis téléverser depuis `site/` (ce dossier contient aussi la 0.62 : il convient que la 0.62 soit déjà en ligne ou non) :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/_boot.php`, `api/accueil.php`, `api/reglages.php`, `api/revision.php` ;
+  - `includes/revision.php`, `includes/session.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php` ni au `.htaccess`.
+
 ## Version 0.62 (en préparation, 20 décembre 2026) : ordre aléatoire et choix des thèmes de la séance
 
 - **Ordre aléatoire** : les fiches d'une séance arrivent maintenant dans le désordre. Les nouvelles fiches sont tirées au hasard dans les thèmes de la séance (avant, elles arrivaient par ordre alphabétique), et les révisions du jour sont mélangées (les plus en retard restent prioritaires quand il y en a plus de 100).

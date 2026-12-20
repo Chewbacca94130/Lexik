@@ -12,6 +12,8 @@ const formulaire = ref({
   objectif_quotidien: r.objectif_quotidien,
   accent: r.accent,
   afficher_transparents: r.afficher_transparents,
+  sens_revision: r.sens_revision || "alterne",
+  taille_groupe: r.taille_groupe || 3,
 });
 const enCours = ref(false);
 const message = ref("");
@@ -46,6 +48,18 @@ function essayerAccent() {
         <input v-model.number="formulaire.nouvelles_par_jour" type="number" min="0" max="50" required>
       </label>
       <p class="aide">{{ t("Combien de fiches jamais vues vous sont proposées chaque jour (0 pour ne faire que des révisions).") }}</p>
+      <label>{{ t("Nouvelles fiches apprises à la suite") }}
+        <input v-model.number="formulaire.taille_groupe" type="number" min="1" max="10" required>
+      </label>
+      <p class="aide">{{ t("Vous découvrez ce nombre de nouvelles fiches l’une après l’autre, puis vous êtes interrogé sur ces fiches avant de passer aux suivantes.") }}</p>
+      <label>{{ t("Sens des questions") }}
+        <select v-model="formulaire.sens_revision">
+          <option value="alterne">{{ t("Alterner anglais → français et français → anglais") }}</option>
+          <option value="en-fr">{{ t("Toujours anglais → français") }}</option>
+          <option value="fr-en">{{ t("Toujours français → anglais") }}</option>
+        </select>
+      </label>
+      <p class="aide">{{ t("La dictée reste proposée dans tous les cas, sauf si vous coupez le son.") }}</p>
       <label>{{ t("Objectif quotidien (réponses)") }}
         <input v-model.number="formulaire.objectif_quotidien" type="number" min="5" max="500" required>
       </label>
