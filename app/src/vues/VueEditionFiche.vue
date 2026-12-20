@@ -3,6 +3,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { lire, envoyer } from "../api.js";
+import { session } from "../session.js";
 import { t } from "../i18n.js";
 import { TYPES, REGISTRES, VARIANTES, NIVEAUX, MAX_EXEMPLES } from "../libelles.js";
 
@@ -46,6 +47,39 @@ onMounted(async () => {
 });
 
 const plusDeChamps = ref(false);
+
+// Aide de l'IA : remplit les champs encore vides (ce que le membre a déjà tapé est gardé).
+const iaDisponible = computed(() => !!session.membre?.ia);
+const iaEnCours = ref(false);
+const iaMessages = ref([]);
+async function suggerer() {
+  if (!fiche.value.terme.trim()) { erreur.value = t("Tapez d’abord le mot ou l’expression en anglais."); return; }
+  iaEnCours.value = true;
+  iaMessages.value = [];
+  erreur.value = "";
+  try {
+    const r = await envoyer("api/ia.php", { action: "suggerer", terme: fiche.value.terme, traduction: fiche.value.traduction });
+    const s = r.fiche;
+    const f = fiche.value;
+    for (const champ of ["traduction", "sens_litteral", "sens_reel", "equivalent", "phonetique", "notes", "categorie"]) {
+      if (!String(f[champ] || "").trim() && s[champ]) f[champ] = s[champ];
+    }
+    // Listes de choix : on prend la proposition tant qu'elles sont à leur valeur par défaut.
+    if (f.type === "mot") f.type = s.type;
+    if (f.registre === "courant") f.registre = s.registre;
+    if (f.variante === "les_deux") f.variante = s.variante;
+    if (!f.niveau) f.niveau = s.niveau;
+    if (s.terme && s.terme.toLowerCase() !== f.terme.toLowerCase()) iaMessages.value.push(t("Orthographe proposée par l’IA : {0}", s.terme));
+    const vides = f.exemples.filter((e) => e.phrase.trim()).length === 0;
+    if (vides && s.exemples.length) f.exemples = s.exemples.map((e) => ({ ...e }));
+    plusDeChamps.value = true;
+    iaMessages.value.push(t("Fiche remplie par l’IA : relisez-la avant d’enregistrer."));
+  } catch (e) {
+    erreur.value = e.message;
+  } finally {
+    iaEnCours.value = false;
+  }
+}
 
 function ajouterExemple() {
   if (fiche.value.exemples.length < MAX_EXEMPLES) fiche.value.exemples.push({ phrase: "", traduction: "" });
@@ -97,6 +131,10 @@ function retour() {
       <label>{{ t("En anglais") }}<input v-model="fiche.terme" lang="en" maxlength="190" required :placeholder="t('ex. to break the ice')"></label>
       <label>{{ t("En français") }}<input v-model="fiche.traduction" maxlength="255" required :placeholder="t('ex. briser la glace')"></label>
       <p class="aide">{{ t("Plusieurs sens ? Séparez-les par « / ».") }}</p>
+      <div v-if="iaDisponible" class="aide-ia">
+        <button type="button" class="secondaire" :disabled="iaEnCours" @click="suggerer">{{ iaEnCours ? t("L’IA réfléchit…") : t("✨ Suggérer avec l’IA") }}</button>
+        <p v-for="msg in iaMessages" :key="msg" class="message-ok">{{ msg }}</p>
+      </div>
 
       <div class="deux-colonnes">
         <label>{{ t("Type") }}
@@ -104,11 +142,12 @@ function retour() {
             <option v-for="(libelle, cle) in TYPES" :key="cle" :value="cle">{{ t(libelle) }}</option>
           </select>
         </label>
-        <label>{{ t("Paquet") }}
+        <label>{{ t("Thème") }}
           <select v-model="fiche.paquet_id">
             <option v-for="p in paquets" :key="p.id" :value="p.id">{{ p.nom }}</option>
           </select>
         </label>
+        <label>{{ t("Sous-thème") }}<input v-model="fiche.categorie" maxlength="60" :placeholder="t('ex. Finance')"></label>
       </div>
       <p v-if="fiche.type === 'faux_ami'" class="aide">{{ t("Un faux ami ressemble au français mais veut dire autre chose : il n’est jamais mis de côté comme « trop évident ».") }}</p>
 
@@ -145,7 +184,6 @@ function retour() {
               <option v-for="n in NIVEAUX" :key="n" :value="n">{{ n || t("Non précisé") }}</option>
             </select>
           </label>
-          <label>{{ t("Thème") }}<input v-model="fiche.categorie" maxlength="60" :placeholder="t('ex. Finance')"></label>
         </div>
         <label>{{ t("Prononciation") }}<input v-model="fiche.phonetique" maxlength="120" placeholder="/aɪs/"></label>
         <label>{{ t("Notes") }}<textarea v-model="fiche.notes" maxlength="1000" rows="3"></textarea></label>

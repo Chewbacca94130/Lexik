@@ -17,7 +17,7 @@ $action = (string) ($_GET['action'] ?? '');
 function paquet_ou_404(array $m, int $id): array
 {
     $p = paquet_visible($m, $id);
-    if (!$p) erreur(t('Ce paquet n’existe pas ou n’est pas visible.'), 404);
+    if (!$p) erreur(t('Ce thème n’existe pas ou n’est pas visible.'), 404);
     return $p;
 }
 
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'categorie' => $f['categorie'], 'exemples' => (int) $f['exemples'],
             'evidente' => fiche_trop_evidente($f, $seuil),
         ], $st->fetchAll());
-        journaliser((int) $m['id'], 'page', 'paquet');
+        journaliser((int) $m['id'], 'page', 'theme');
         // État de chaque fiche pour le membre (nouvelle, en cours, connue…).
         $st = $pdo->prepare('SELECT pr.fiche_id, pr.etat FROM lexik_progression pr JOIN lexik_fiches f ON f.id = pr.fiche_id
                              WHERE pr.utilisateur_id = ? AND f.paquet_id = ?');
@@ -139,17 +139,17 @@ if ($action === 'paquet_enregistrer') {
     $nom = texte_propre($d['nom'] ?? '', 100);
     $description = texte_propre($d['description'] ?? '', 500);
     $partage = !empty($d['partage']) ? 1 : 0;
-    if ($nom === '') erreur(t('Donnez un nom au paquet.'));
+    if ($nom === '') erreur(t('Donnez un nom au thème.'));
 
     if ($id > 0) {
         $p = paquet_ou_404($m, $id);
-        if (!peut_modifier_paquet($m, $p)) erreur(t('Vous ne pouvez pas modifier ce paquet.'), 403);
+        if (!peut_modifier_paquet($m, $p)) erreur(t('Vous ne pouvez pas modifier ce thème.'), 403);
         $pdo->prepare('UPDATE lexik_paquets SET nom = ?, description = ?, partage = ? WHERE id = ?')
             ->execute([$nom, $description, $p['proprietaire_id'] === null ? 1 : $partage, $id]);
         journaliser((int) $m['id'], 'paquet_modifie', $nom);
     } else {
         $commun = !empty($d['commun']);
-        if ($commun && !a_le_droit($m, 'vocabulaire')) erreur(t('Votre rôle ne permet pas de créer un paquet commun.'), 403);
+        if ($commun && !a_le_droit($m, 'vocabulaire')) erreur(t('Votre rôle ne permet pas de créer un thème commun.'), 403);
         if (!$commun && !a_le_droit($m, 'fiches_perso')) erreur(t('Votre rôle ne permet pas cette action.'), 403);
         // Nouveau paquet placé après les autres.
         $position = (int) $pdo->query('SELECT COALESCE(MAX(position), 0) + 1 FROM lexik_paquets')->fetchColumn();
@@ -163,11 +163,11 @@ if ($action === 'paquet_enregistrer') {
 
 if ($action === 'paquet_supprimer') {
     $p = paquet_ou_404($m, (int) ($d['id'] ?? 0));
-    if (!peut_modifier_paquet($m, $p)) erreur(t('Vous ne pouvez pas modifier ce paquet.'), 403);
+    if (!peut_modifier_paquet($m, $p)) erreur(t('Vous ne pouvez pas modifier ce thème.'), 403);
     // SUPPOSITION : un paquet ne se supprime que vide, pour ne jamais perdre de fiches (ni la progression de la famille) par erreur.
     $st = $pdo->prepare('SELECT COUNT(*) FROM lexik_fiches WHERE paquet_id = ? AND actif = 1');
     $st->execute([$p['id']]);
-    if ((int) $st->fetchColumn() > 0) erreur(t('Le paquet contient encore des fiches : supprimez-les ou déplacez-les d’abord.'));
+    if ((int) $st->fetchColumn() > 0) erreur(t('Le thème contient encore des fiches : supprimez-les ou déplacez-les d’abord.'));
     $pdo->prepare('DELETE FROM lexik_paquets WHERE id = ?')->execute([$p['id']]);
     $pdo->prepare('DELETE FROM lexik_utilisateur_paquets WHERE paquet_id = ?')->execute([$p['id']]);
     journaliser((int) $m['id'], 'paquet_supprime', $p['nom']);
@@ -177,7 +177,7 @@ if ($action === 'paquet_supprimer') {
 if ($action === 'fiche_enregistrer') {
     $id = (int) ($d['id'] ?? 0);
     $paquet = paquet_ou_404($m, (int) ($d['paquet_id'] ?? 0));
-    if (!peut_modifier_paquet($m, $paquet)) erreur(t('Vous ne pouvez pas modifier ce paquet.'), 403);
+    if (!peut_modifier_paquet($m, $paquet)) erreur(t('Vous ne pouvez pas modifier ce thème.'), 403);
     $ancienne = null;
     if ($id > 0) {
         [$ancienne, $paquetActuel] = fiche_ou_404($m, $id);

@@ -1,6 +1,82 @@
 # Journal des versions — Lexik
 
-## Version 0.4 (en préparation, 19 décembre 2026) : écran de progression
+## Version 0.5 (en préparation, 20 décembre 2026) : l'IA aide à remplir les fiches
+
+Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose maintenant le contenu, et chacun relit avant d'enregistrer.
+
+- **Bouton « ✨ Suggérer avec l'IA »** dans l'écran de création et de modification d'une fiche. On tape le mot ou l'expression en anglais, et l'IA propose la traduction, le type (idiome, verbe à particule, faux ami…), le sens mot à mot et le vrai sens, l'équivalent français, le registre, l'accent, le niveau (A1 à C2), la prononciation et deux ou trois exemples traduits.
+- **Rien n'est écrasé** : l'IA ne remplit que les champs encore vides. Si l'orthographe tapée semble fausse, elle le signale (« Orthographe proposée par l'IA : … ») sans la changer.
+- **Toujours relire** : la fiche n'est enregistrée que quand on clique sur *Enregistrer*, après correction si besoin.
+- **Dépenses sous contrôle** : nouvelle page Administration → Réglages → **Aide de l'IA**, où l'administrateur active ou coupe le bouton, choisit le modèle (Opus 5.5 par défaut, Sonnet 5.5 ou Haiku 5.5 moins chers) et fixe un **plafond mensuel** (2 $ US par défaut, soit environ 200 suggestions avec Opus). Une fois le plafond atteint, plus de suggestion jusqu'au 1er du mois suivant. Chaque membre est aussi limité à 50 suggestions par jour.
+- **Suivi** : la même page montre ce qui a été dépensé ce mois-ci, par membre et par mois (coût estimé d'après les jetons). Les suggestions apparaissent aussi dans les statistiques d'utilisation.
+- **Désactivée tant qu'aucune clé n'est configurée** : sans clé, le bouton n'apparaît pas. La clé reste sur le serveur, elle n'est jamais envoyée au navigateur.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas (la table `lexik_ia_consommation` existe depuis la 0.1).
+- Pour activer l'IA : ajouter la clé de l'API Claude dans `includes/config.php` du serveur (ligne `'cle_api_claude' => '...'`), voir le LISEZMOI.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/ia.php` (**nouveau**), `api/_boot.php` ;
+  - `admin/ia.php` (**nouveau**), `admin/_init.php`, `admin/admin.css` ;
+  - `includes/ia.php` (**nouveau**), `includes/activite.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas écraser `includes/config.php` : le modifier sur le serveur, à la main.
+
+## Version 0.43 (20 décembre 2026) : 12 grands thèmes
+
+Les 122 paquets communs étaient trop nombreux : ils sont regroupés en 12 grands thèmes, et le mot « paquet » disparaît.
+
+- **12 thèmes** : *Expressions et idiomes*, *Vie quotidienne*, *Cuisine et alimentation*, *Voyages et transports*, *Société et famille*, *Politique, justice et droits*, *Environnement*, *Économie, travail et affaires*, *Science et technologie*, *Santé*, *Sport, loisirs et médias*, *Pays et continents*.
+- **« Paquet » devient « thème »** partout, en français (*topic* en anglais).
+- **Sous-thèmes** : les anciens paquets du livre (*La pauvreté*, *Le recyclage*, *La covid-19*…) deviennent les sous-thèmes de leurs fiches. Sur la page d'un thème, un nouveau filtre **Sous-thème** permet de n'afficher qu'eux. Les sous-thèmes de moins de 5 fiches sont réunis dans *Autres*.
+- **Rien n'est perdu** : les fiches, les exemples et la progression de chacun sont conservés. Les paquets personnels ne bougent pas ; ils s'appellent maintenant thèmes personnels.
+- **« J'étudie ce thème »** : si vous aviez choisi vos paquets, un thème est coché dès que vous étudiiez au moins un de ses anciens paquets. Vos séances peuvent donc proposer plus de nouvelles fiches qu'avant ; décochez les thèmes qui ne vous intéressent pas.
+- **Séances** : les nouvelles fiches arrivent maintenant tous thèmes mélangés (d'abord le dictionnaire de départ, puis le livre dans son ordre), sinon un grand thème bloquerait les autres pendant des semaines. Dans les choix multiples, les mauvaises réponses viennent de préférence du même sous-thème.
+- Dans une fiche, le champ *Thème* s'appelle *Sous-thème* et se trouve à côté du choix du thème.
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin (onglet Importer) : `database/migration_003_grands_themes.sql`. Celle de la 0.41 doit déjà avoir été lancée.
+- Téléverser depuis `site/` :
+  - `index.html`, `icon.svg` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/vocabulaire.php`, `api/revision.php` ;
+  - `admin/evidents.php`, `admin/index.php`, `admin/statistiques.php` ;
+  - `includes/activite.php`, `includes/revision.php`, `includes/roles.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.42 (19 décembre 2026) : correction des cases à cocher
+
+- **Cases à cocher lisibles** : depuis la 0.4, le texte à côté des cases (*J'étudie ce paquet*, *Afficher les mots trop évidents*, *Rester connecté sur cet appareil*…) était écrasé dans une colonne très étroite, un mot par ligne. Il s'affiche de nouveau normalement.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas (celle de la 0.41 doit déjà avoir été lancée).
+- Téléverser depuis `site/` :
+  - `index.html`, `icon.svg` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.41 (19 décembre 2026) : 4 200 mots et expressions par thème
+
+Le vocabulaire du livre thématique d'Olivier entre dans Lexik.
+
+- **116 nouveaux paquets communs**, un par thème du livre, dans le même ordre : *La population mondiale*, *La pauvreté*… jusqu'à *La Chine*. Chaque fiche indique sa grande partie (Les grands problèmes actuels, L'environnement, L'économie, Science et technologie, La santé, Sport et loisirs, Continents et pays).
+- **Environ 4 200 fiches** : mots, expressions et tournures, avec leur traduction. Quand le livre donne plusieurs façons de dire la même chose (« to soar / to spiral / to skyrocket »), elles sont sur la même fiche et chacune est acceptée comme bonne réponse.
+- **Environ 500 exemples traduits**, repris des phrases « Les mots au service des idées » du livre, rattachés à la fiche dont le mot apparaît dans la phrase (2 au plus par fiche).
+- Les termes déjà présents dans un autre paquet ne sont pas ajoutés une deuxième fois.
+- **« to » devant chaque verbe**, pour les distinguer des noms et des adjectifs : c'est le cas de toutes les nouvelles fiches, et 40 verbes du dictionnaire de départ deviennent « to alleviate », « to simmer », « to tidy up »… Comme avant, « to » n'est pas exigé quand on tape la réponse.
+- **Mots trop évidents** : le calcul ignore maintenant « to » et les articles (« a census » / « un recensement »), sinon les mots transparents des nouveaux paquets n'étaient pas repérés. Les scores de toutes les fiches sont recalculés à la prochaine ouverture de l'administration.
+- Les nouvelles fiches arrivent dans les séances **après** celles des paquets existants, au rythme des nouvelles fiches par jour de chacun. Si vous avez choisi vos paquets (case *J'étudie ce paquet*), les nouveaux paquets ne s'ajoutent pas tout seuls : cochez ceux qui vous intéressent.
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin (onglet Importer) : `database/migration_002_vocabulaire_thematique.sql` (environ 600 Ko). Elle ajoute les paquets et les fiches et met « to » devant les verbes ; elle peut être relancée sans créer de doublons.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (reconstruits avec le nouveau numéro de version ; les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `includes/transparence.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php`.
+
+## Version 0.4 (19 décembre 2026) : écran de progression
 
 Chacun voit où il en est et ce qui l'attend.
 
