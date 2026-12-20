@@ -1,10 +1,15 @@
 <script setup>
+import { watch } from "vue";
 import { useRouter } from "vue-router";
+import { enAttente, viderFile } from "./hors-ligne.js";
 import { session, accesAdministration, deconnecter, chargerSession } from "./session.js";
 import { langue, changerLangue, t } from "./i18n.js";
 
 const routeur = useRouter();
 const iconeUrl = "icon.svg";   // relatif à la page : fonctionne aussi dans un sous-dossier
+
+// Dès qu'un membre est connecté, on envoie les réponses données sans réseau.
+watch(() => session.membre?.id, (id) => { if (id) viderFile(); }, { immediate: true });
 
 async function basculerLangue() {
   changerLangue(langue.value === "fr" ? "en" : "fr");
@@ -37,6 +42,9 @@ async function seDeconnecter() {
   </header>
 
   <main class="app" aria-live="polite">
+    <p v-if="enAttente && session.membre && $route.name !== 'revision'" class="message-attente">
+      {{ enAttente === 1 ? t("1 réponse en attente d’envoi : elle partira dès que le réseau reviendra.") : t("{0} réponses en attente d’envoi : elles partiront dès que le réseau reviendra.", enAttente) }}
+    </p>
     <p v-if="session.erreur" class="message-erreur">{{ session.erreur }}</p>
     <p v-else-if="!session.charge" class="chargement">{{ t("Chargement…") }}</p>
     <RouterView v-else :key="$route.fullPath" />

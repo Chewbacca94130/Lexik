@@ -121,7 +121,7 @@ function fiches_pour_seance(array $idsFiches): array
 function leurres(array $fiche, int $nombre = 3): array
 {
     $st = db()->prepare(
-        "SELECT terme, traduction FROM lexik_fiches
+        "SELECT terme, traduction, sens_reel FROM lexik_fiches
          WHERE actif = 1 AND id <> ? AND paquet_id = ? AND traduction <> ? AND terme <> ?
          ORDER BY (type = ?) DESC, (categorie = ?) DESC, RAND() LIMIT 12"
     );
@@ -129,19 +129,22 @@ function leurres(array $fiche, int $nombre = 3): array
     $lignes = $st->fetchAll();
     if (count($lignes) < $nombre) {
         // Petit paquet : on complète avec des fiches communes.
-        $st = db()->prepare("SELECT f.terme, f.traduction FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
+        $st = db()->prepare("SELECT f.terme, f.traduction, f.sens_reel FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
                              WHERE f.actif = 1 AND f.id <> ? AND p.proprietaire_id IS NULL ORDER BY RAND() LIMIT 12");
         $st->execute([$fiche['id']]);
         $lignes = array_merge($lignes, $st->fetchAll());
     }
     $trad = [];
     $termes = [];
+    $sens = [];   // « vrais sens » d'autres expressions, pour l'exercice sur les expressions (0.6)
     foreach ($lignes as $l) {
         $t = trim(explode('/', $l['traduction'])[0]);
         if (count($trad) < $nombre && !in_array($t, $trad, true)) $trad[] = $t;
         if (count($termes) < $nombre && !in_array($l['terme'], $termes, true)) $termes[] = $l['terme'];
+        $s = trim((string) $l['sens_reel']);
+        if ($s !== '' && $s !== trim((string) ($fiche['sens_reel'] ?? '')) && count($sens) < $nombre && !in_array($s, $sens, true)) $sens[] = $s;
     }
-    return ['traductions' => $trad, 'termes' => $termes];
+    return ['traductions' => $trad, 'termes' => $termes, 'sens' => $sens];
 }
 
 /** Construit la séance : liste ordonnée de fiches, avec leur état et de quoi faire un QCM. */
