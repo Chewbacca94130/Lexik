@@ -51,11 +51,11 @@ const plusDeChamps = ref(false);
 // Aide de l'IA : remplit les champs encore vides (ce que le membre a déjà tapé est gardé).
 const iaDisponible = computed(() => !!session.membre?.ia);
 const iaEnCours = ref(false);
-const iaMessage = ref("");
+const iaMessages = ref([]);
 async function suggerer() {
   if (!fiche.value.terme.trim()) { erreur.value = t("Tapez d’abord le mot ou l’expression en anglais."); return; }
   iaEnCours.value = true;
-  iaMessage.value = "";
+  iaMessages.value = [];
   erreur.value = "";
   try {
     const r = await envoyer("api/ia.php", { action: "suggerer", terme: fiche.value.terme, traduction: fiche.value.traduction });
@@ -69,11 +69,11 @@ async function suggerer() {
     if (f.registre === "courant") f.registre = s.registre;
     if (f.variante === "les_deux") f.variante = s.variante;
     if (!f.niveau) f.niveau = s.niveau;
-    if (s.terme && s.terme.toLowerCase() !== f.terme.toLowerCase()) iaMessage.value = t("Orthographe proposée par l’IA : {0}", s.terme);
+    if (s.terme && s.terme.toLowerCase() !== f.terme.toLowerCase()) iaMessages.value.push(t("Orthographe proposée par l’IA : {0}", s.terme));
     const vides = f.exemples.filter((e) => e.phrase.trim()).length === 0;
     if (vides && s.exemples.length) f.exemples = s.exemples.map((e) => ({ ...e }));
     plusDeChamps.value = true;
-    iaMessage.value = (iaMessage.value ? iaMessage.value + " " : "") + t("Fiche remplie par l’IA : relisez-la avant d’enregistrer.");
+    iaMessages.value.push(t("Fiche remplie par l’IA : relisez-la avant d’enregistrer."));
   } catch (e) {
     erreur.value = e.message;
   } finally {
@@ -133,7 +133,7 @@ function retour() {
       <p class="aide">{{ t("Plusieurs sens ? Séparez-les par « / ».") }}</p>
       <div v-if="iaDisponible" class="aide-ia">
         <button type="button" class="secondaire" :disabled="iaEnCours" @click="suggerer">{{ iaEnCours ? t("L’IA réfléchit…") : t("✨ Suggérer avec l’IA") }}</button>
-        <p v-if="iaMessage" class="message-ok">{{ iaMessage }}</p>
+        <p v-for="msg in iaMessages" :key="msg" class="message-ok">{{ msg }}</p>
       </div>
 
       <div class="deux-colonnes">
