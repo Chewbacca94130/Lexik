@@ -1,5 +1,21 @@
 # Journal des versions — Lexik
 
+## Version 0.61 (20 décembre 2026) : continuer après les nouvelles fiches du jour
+
+Après les 10 nouvelles fiches du jour, Lexik n'avait plus rien à proposer avant le lendemain.
+
+- Un bouton **Apprendre 10 fiches de plus** apparaît en fin de séance et sur l'accueil, une fois les nouvelles fiches du jour vues. On peut le réutiliser autant de fois qu'on veut.
+- Le réglage *Nouvelles fiches par jour* ne change pas : le lendemain, on repart avec le nombre habituel.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Par-dessus la **0.5 ou la 0.6**, téléverser tout le contenu de `site/` :
+  - `index.html`, `manifest.webmanifest`, `sw.js`, les icônes et tout le dossier `assets/` ;
+  - `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php` ni au `.htaccess`.
+
 ## Version 0.6 (en préparation, 20 décembre 2026) : dictée, expressions et Lexik sur l'écran d'accueil
 
 Deux nouveaux exercices dans les séances, et Lexik s'installe comme une application.

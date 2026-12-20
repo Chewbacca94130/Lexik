@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 // Séance de révision du jour.
-//   GET  ?action=seance[&mode=rates]     → fiches à réviser puis nouvelles fiches (ou mes mots ratés), avec de quoi faire les exercices
+//   GET  ?action=seance[&mode=rates|plus] → fiches à réviser puis nouvelles fiches (ou mes mots ratés), avec de quoi faire les exercices
+//        mode=plus : 10 nouvelles fiches même si la limite du jour est atteinte ; « encore » : combien on pourra encore en demander.
 //   POST action=decouverte  {fiche_id}   → nouvelle fiche vue pour la première fois
 //   POST action=repondre    {fiche_id, note 1-4, exercice, sens, juste, reponse, duree_ms[, repondu_le]}
 //        repondu_le : moment de la réponse (millisecondes), pour une réponse donnée hors ligne et envoyée plus tard.
@@ -21,11 +22,20 @@ const EXERCICES = ['decouverte', 'qcm', 'saisie', 'trous', 'dictee', 'idiome'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (($_GET['action'] ?? '') === 'seance') {
         calculer_transparences_manquantes();
-        $seance = ($_GET['mode'] ?? '') === 'rates' ? construire_seance_rates($m) : construire_seance($m);
+        $mode = $_GET['mode'] ?? '';
+        if ($mode === 'rates') {
+            $seance = construire_seance_rates($m);
+            $encore = 0;
+        } else {
+            $seance = construire_seance($m, $mode === 'plus' ? NOUVELLES_EN_PLUS : 0);
+            $nouvelles = count(array_filter($seance, fn($f) => $f['etat'] === 'nouvelle'));
+            $encore = min(NOUVELLES_EN_PLUS, max(0, compter_non_vues($m) - $nouvelles));
+        }
         journaliser((int) $m['id'], 'page', 'revision');
         repondre([
             'fiches' => array_values($seance),
             'accent' => $m['accent'],
+            'encore' => $encore,
             'objectif' => (int) $m['objectif_quotidien'],
             'reponses_du_jour' => reponses_du_jour((int) $m['id']),
         ]);

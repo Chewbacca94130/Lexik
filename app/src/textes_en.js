@@ -153,7 +153,7 @@ export default {
   "nouvelles fiches découvertes": "new cards discovered",
   "minutes": "minutes",
   "Rien à réviser pour l’instant": "Nothing to review right now",
-  "Toutes vos révisions sont à jour. Revenez demain, ou augmentez le nombre de nouvelles fiches par jour dans vos réglages.": "Your reviews are all up to date. Come back tomorrow, or raise the number of new cards per day in your settings.",
+  "Toutes vos révisions sont à jour. Les fiches déjà vues reviendront dans les prochains jours.": "Your reviews are all up to date. Cards you have already seen will come back over the next few days.",
   "Retour à l’accueil": "Back to home",
   "Fiche {0} sur {1}": "Card {0} of {1}",
   "Continuer": "Continue",
@@ -238,4 +238,8 @@ export default {
   "Écoutez, puis écrivez ce que vous entendez :": "Listen, then write what you hear:",
   "Pas de son pour l’instant": "No sound right now",
   "Indice : {0}": "Hint: {0}",
+  // 0.61
+  "Apprendre 1 fiche de plus": "Learn 1 more card",
+  "Apprendre {0} fiches de plus": "Learn {0} more cards",
+  "Envie de continuer ? Chaque nouvelle fiche reviendra plusieurs fois les jours suivants : allez-y à votre rythme.": "Want to keep going? Each new card will come back several times over the next few days, so go at your own pace.",
 };

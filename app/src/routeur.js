@@ -32,7 +32,7 @@ export const routeur = createRouter({
     { path: "/theme/:paquet/nouvelle-fiche", name: "nouvelle-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id", name: "fiche", component: VueFiche, props: true, meta: { membre: true } },
     { path: "/fiche/:id/modifier", name: "modifier-fiche", component: VueEditionFiche, props: true, meta: { membre: true } },
-    { path: "/revision", name: "revision", component: VueRevision, props: (r) => ({ mode: r.query.mode === "rates" ? "rates" : "" }), meta: { membre: true } },
+    { path: "/revision", name: "revision", component: VueRevision, props: (r) => ({ mode: ["rates", "plus"].includes(r.query.mode) ? r.query.mode : "" }), meta: { membre: true } },
     { path: "/progression", name: "progression", component: VueProgression, meta: { membre: true } },
     { path: "/reglages", name: "reglages", component: VueReglages, meta: { membre: true } },
     { path: "/connexion", name: "connexion", component: VueConnexion },

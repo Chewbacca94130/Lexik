@@ -32,6 +32,7 @@ const noteSuggeree = ref(3);
 const envoiEnCours = ref(false);
 const bilan = ref({ reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() });
 const objectif = ref({ objectif: 0, faites: 0 });
+const encore = ref(0);   // nouvelles fiches qu'on peut encore demander en fin de séance
 const champSaisie = ref(null);
 // « Pas de son pour l'instant » : plus de dictée jusqu'à la fin de la séance.
 const sansSon = ref(!voixDisponible);
@@ -97,9 +98,16 @@ function insererPlusLoin(etapeCree, ecart) {
   file.value.splice(indice, 0, etapeCree);
 }
 
-onMounted(async () => {
+/** Charge une séance : celle du jour, « mes mots ratés » (rates) ou des fiches de plus (plus). */
+async function charger(mode) {
+  chargement.value = true;
+  erreur.value = "";
   try {
-    const r = await lire("api/revision.php?action=seance" + (props.mode === "rates" ? "&mode=rates" : ""));
+    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : ""));
+    position.value = 0;
+    phase.value = "question";
+    bilan.value = { reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() };
+    encore.value = r.encore;
     file.value = r.fiches.map((f) => {
       const { exercice, sens } = exercicePour(f);
       return creerEtape(f, exercice, sens);
@@ -112,6 +120,10 @@ onMounted(async () => {
   } finally {
     chargement.value = false;
   }
+}
+
+onMounted(async () => {
+  await charger(props.mode);
   window.addEventListener("keydown", raccourcis);
 });
 onBeforeUnmount(() => window.removeEventListener("keydown", raccourcis));
@@ -282,11 +294,13 @@ function raccourcis(ev) {
       </template>
       <template v-else>
         <h1>{{ mode === "rates" ? t("Aucun mot raté à revoir") : t("Rien à réviser pour l’instant") }}</h1>
-        <p class="aide">{{ t("Toutes vos révisions sont à jour. Revenez demain, ou augmentez le nombre de nouvelles fiches par jour dans vos réglages.") }}</p>
+        <p class="aide">{{ t("Toutes vos révisions sont à jour. Les fiches déjà vues reviendront dans les prochains jours.") }}</p>
       </template>
       <p v-if="objectif.objectif" class="aide">{{ t("Objectif du jour : {0} réponses sur {1}.", objectif.faites, objectif.objectif) }}</p>
+      <p v-if="encore" class="aide">{{ t("Envie de continuer ? Chaque nouvelle fiche reviendra plusieurs fois les jours suivants : allez-y à votre rythme.") }}</p>
       <div class="barre-actions">
-        <RouterLink class="bouton" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
+        <button v-if="encore" type="button" @click="charger('plus')">{{ encore === 1 ? t("Apprendre 1 fiche de plus") : t("Apprendre {0} fiches de plus", encore) }}</button>
+        <RouterLink class="bouton" :class="{ secondaire: encore }" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
         <RouterLink class="bouton secondaire" :to="{ name: 'progression' }">{{ t("Voir ma progression") }}</RouterLink>
       </div>
     </div>
