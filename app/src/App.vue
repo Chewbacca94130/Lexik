@@ -1,7 +1,7 @@
 <script setup>
 import { watch } from "vue";
 import { useRouter } from "vue-router";
-import { enAttente, viderFile } from "./hors-ligne.js";
+import { enAttente, viderFile, actualiserCompteur } from "./hors-ligne.js";
 import { session, accesAdministration, deconnecter, chargerSession } from "./session.js";
 import { langue, changerLangue, t } from "./i18n.js";
 
@@ -9,7 +9,7 @@ const routeur = useRouter();
 const iconeUrl = "icon.svg";   // relatif à la page : fonctionne aussi dans un sous-dossier
 
 // Dès qu'un membre est connecté, on envoie les réponses données sans réseau.
-watch(() => session.membre?.id, (id) => { if (id) viderFile(); }, { immediate: true });
+watch(() => session.membre?.id, (id) => { actualiserCompteur(); if (id) viderFile(); }, { immediate: true });
 
 async function basculerLangue() {
   changerLangue(langue.value === "fr" ? "en" : "fr");

@@ -29,7 +29,10 @@ self.addEventListener("fetch", (e) => {
   if (requete.mode === "navigate") {
     e.respondWith(
       fetch(requete)
-        .then((r) => { const copie = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copie)); return r; })
+        .then((r) => {
+          if (r.ok) { const copie = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copie)); }
+          return r;
+        })
         .catch(() => caches.match("./index.html")),
     );
     return;

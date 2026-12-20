@@ -122,7 +122,7 @@ async function preparerQuestion() {
   debutQuestion = Date.now();
   await nextTick();
   champSaisie.value?.focus();
-  if (etape.value?.exercice === "dictee" && phase.value === "question") parler(fiche.value.terme);
+  if (etape.value?.exercice === "dictee" && phase.value === "question") parler(aDicter(fiche.value));
 }
 
 /** Nouvelle fiche vue : elle sera interrogée en QCM un peu plus loin. */
@@ -178,10 +178,16 @@ function bonChoix(c) {
 }
 
 /** Dictée : on réécoute, ou on passe à un autre exercice si on ne peut pas mettre le son. */
-const reecouter = () => parler(fiche.value.terme);
+// Pour une fiche à plusieurs variantes (« a syringe / a needle »), on ne dicte que la première.
+const aDicter = (f) => premierSens(f.terme);
+const reecouter = () => parler(aDicter(fiche.value));
 function couperSon() {
   sansSon.value = true;
-  file.value.splice(position.value, 1, creerEtape(fiche.value, "saisie", "fr-en", etape.value.passage));
+  // La dictée en cours et toutes celles à venir deviennent « Comment dit-on en anglais ».
+  for (let i = position.value; i < file.value.length; i++) {
+    const e = file.value[i];
+    if (e.exercice === "dictee") file.value.splice(i, 1, creerEtape(e.fiche, "saisie", "fr-en", e.passage));
+  }
   preparerQuestion();
 }
 
@@ -191,7 +197,15 @@ function validerSaisie() {
   let attendu;
   let langue;
   if (etape.value.exercice === "trous") { attendu = trous.value?.reponse || f.terme; langue = "en"; }
-  else if (etape.value.sens === "fr-en" || etape.value.exercice === "dictee") { attendu = f.terme; langue = "en"; }
+  else if (etape.value.exercice === "dictee") {
+    // La variante dictée, ou bien la fiche entière recopiée telle quelle.
+    attendu = aDicter(f);
+    const entiere = verifier(saisie.value.replace(/\s*\/\s*/g, " "), f.terme.replace(/\s*\/\s*/g, " "), "en");
+    const statut = entiere === "exact" ? "exact" : verifier(saisie.value, attendu, "en");
+    corriger(statut, saisie.value, f.terme);
+    return;
+  }
+  else if (etape.value.sens === "fr-en") { attendu = f.terme; langue = "en"; }
   else { attendu = f.traduction; langue = "fr"; }
   corriger(verifier(saisie.value, attendu, langue), saisie.value, attendu);
 }
@@ -205,7 +219,8 @@ async function noter(note) {
       action: "repondre", fiche_id: e.fiche.id, note, exercice: e.exercice, sens: e.sens,
       juste: resultat.value.statut !== "faux", reponse: resultat.value.reponse || "", duree_ms: Date.now() - debutQuestion,
     });
-    if (!r) {
+    if (r) horsLigne.value = false;   // le réseau est revenu
+    else {
       // Pas de réseau : réponse gardée pour plus tard ; « À revoir » fait revenir la fiche comme d'habitude.
       horsLigne.value = true;
       r = { a_revoir: note === 1, etat: "reapprentissage" };
