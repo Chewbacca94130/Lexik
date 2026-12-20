@@ -242,4 +242,11 @@ export default {
   "Apprendre 1 fiche de plus": "Learn 1 more card",
   "Apprendre {0} fiches de plus": "Learn {0} more cards",
   "Envie de continuer ? Chaque nouvelle fiche reviendra plusieurs fois les jours suivants : allez-y à votre rythme.": "Want to keep going? Each new card will come back several times over the next few days, so go at your own pace.",
+  // 0.62
+  "Tous les thèmes que j’étudie": "All the topics I study",
+  "{0} thèmes choisis": "{0} topics selected",
+  "Thèmes de la séance : {0}": "Session topics: {0}",
+  "Cochez un ou plusieurs thèmes pour ne réviser qu’eux. Rien de coché : tous les thèmes que vous étudiez.": "Tick one or more topics to review only those. Nothing ticked: all the topics you study.",
+  "pas étudié d’habitude": "not usually studied",
+  "Revenir à tous mes thèmes": "Back to all my topics",
 };

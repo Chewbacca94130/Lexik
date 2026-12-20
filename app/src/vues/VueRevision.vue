@@ -4,6 +4,7 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { lire } from "../api.js";
 import { envoyerReponse } from "../hors-ligne.js";
+import { parametreThemes } from "../choix-themes.js";
 import { t } from "../i18n.js";
 import { TYPES } from "../libelles.js";
 import { verifier, phraseATrous } from "../verification.js";
@@ -103,7 +104,7 @@ async function charger(mode) {
   chargement.value = true;
   erreur.value = "";
   try {
-    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : ""));
+    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : "") + (mode === "rates" ? "" : parametreThemes()));
     position.value = 0;
     phase.value = "question";
     bilan.value = { reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() };
