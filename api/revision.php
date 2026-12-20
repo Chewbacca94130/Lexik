@@ -2,9 +2,11 @@
 declare(strict_types=1);
 
 // Séance de révision du jour.
-//   GET  ?action=seance[&mode=rates]     → fiches à réviser puis nouvelles fiches (ou mes mots ratés), avec de quoi faire les exercices
+//   GET  ?action=seance[&mode=rates|plus] → fiches à réviser puis nouvelles fiches (ou mes mots ratés), avec de quoi faire les exercices
+//        mode=plus : 10 nouvelles fiches même si la limite du jour est atteinte ; « encore » : combien on pourra encore en demander.
 //   POST action=decouverte  {fiche_id}   → nouvelle fiche vue pour la première fois
-//   POST action=repondre    {fiche_id, note 1-4, exercice, sens, juste, reponse, duree_ms}
+//   POST action=repondre    {fiche_id, note 1-4, exercice, sens, juste, reponse, duree_ms[, repondu_le]}
+//        repondu_le : moment de la réponse (millisecondes), pour une réponse donnée hors ligne et envoyée plus tard.
 //   POST action=connue      {fiche_id, connue: bool}  → « Je connais déjà » (ou reprendre la fiche)
 //   POST action=etudier     {paquet_id, etudier: bool} → choisir les paquets étudiés
 //   POST action=fin         {reponses, justes}         → fin de séance (statistiques d'utilisation)
@@ -20,11 +22,20 @@ const EXERCICES = ['decouverte', 'qcm', 'saisie', 'trous', 'dictee', 'idiome'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (($_GET['action'] ?? '') === 'seance') {
         calculer_transparences_manquantes();
-        $seance = ($_GET['mode'] ?? '') === 'rates' ? construire_seance_rates($m) : construire_seance($m);
+        $mode = $_GET['mode'] ?? '';
+        if ($mode === 'rates') {
+            $seance = construire_seance_rates($m);
+            $encore = 0;
+        } else {
+            $seance = construire_seance($m, $mode === 'plus' ? NOUVELLES_EN_PLUS : 0);
+            $nouvelles = count(array_filter($seance, fn($f) => $f['etat'] === 'nouvelle'));
+            $encore = min(NOUVELLES_EN_PLUS, max(0, compter_non_vues($m) - $nouvelles));
+        }
         journaliser((int) $m['id'], 'page', 'revision');
         repondre([
             'fiches' => array_values($seance),
             'accent' => $m['accent'],
+            'encore' => $encore,
             'objectif' => (int) $m['objectif_quotidien'],
             'reponses_du_jour' => reponses_du_jour((int) $m['id']),
         ]);
@@ -66,15 +77,22 @@ if ($action === 'repondre') {
     $note = (int) ($d['note'] ?? 0);
     if ($note < 1 || $note > 4) erreur(t('Note invalide.'));
     $exercice = in_array($d['exercice'] ?? '', EXERCICES, true) ? $d['exercice'] : 'qcm';
-    $sens = ($d['sens'] ?? '') === 'fr-en' ? 'fr-en' : 'en-fr';
+    $sens = in_array($d['sens'] ?? '', ['fr-en', 'audio'], true) ? $d['sens'] : 'en-fr';
+    // Réponse donnée hors ligne : on garde son vrai moment (au plus 7 jours en arrière, jamais dans le futur).
+    $quand = new DateTimeImmutable();
+    if (!empty($d['repondu_le'])) {
+        $ts = intdiv((int) $d['repondu_le'], 1000);
+        if ($ts >= time() - 7 * 86400 && $ts <= time()) $quand = (new DateTimeImmutable())->setTimestamp($ts);
+    }
     $avant = progression((int) $m['id'], (int) $f['id']);
     if ($avant && in_array($avant['etat'], ['connue', 'suspendue'], true)) $avant = null;
-    $apres = fsrs_repondre($avant, $note, new DateTimeImmutable());
+    $apres = fsrs_repondre($avant, $note, $quand);
     $pdo->beginTransaction();
     enregistrer_progression((int) $m['id'], (int) $f['id'], $apres);
-    $pdo->prepare('INSERT INTO lexik_revisions (utilisateur_id, fiche_id, exercice, sens, note, juste, reponse, duree_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    $pdo->prepare('INSERT INTO lexik_revisions (utilisateur_id, fiche_id, exercice, sens, note, juste, reponse, duree_ms, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([$m['id'], $f['id'], $exercice, $sens, $note, !empty($d['juste']) ? 1 : 0,
-                   mb_substr(texte_propre($d['reponse'] ?? '', 255), 0, 255), max(0, min(3600000, (int) ($d['duree_ms'] ?? 0)))]);
+                   mb_substr(texte_propre($d['reponse'] ?? '', 255), 0, 255), max(0, min(3600000, (int) ($d['duree_ms'] ?? 0))),
+                   $quand->format('Y-m-d H:i:s')]);
     $pdo->commit();
     $jours = (int) round(($apres['prochaine_le']->getTimestamp() - time()) / 86400);
     repondre([

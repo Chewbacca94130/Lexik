@@ -13,7 +13,9 @@ async function appeler(url, options = {}) {
       headers: { ...(options.headers || {}), "X-Langue": langue.value },   // messages d'erreur dans la bonne langue
     });
   } catch {
-    throw new Error(t("Impossible de joindre le serveur. Vérifiez votre connexion."));
+    const erreur = new Error(t("Impossible de joindre le serveur. Vérifiez votre connexion."));
+    erreur.reseau = true;   // pas de réseau : la séance peut garder la réponse pour plus tard (hors-ligne.js)
+    throw erreur;
   }
   let donnees = {};
   try { donnees = await reponse.json(); } catch { /* réponse vide ou invalide */ }

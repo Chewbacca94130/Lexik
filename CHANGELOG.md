@@ -1,6 +1,42 @@
 # Journal des versions — Lexik
 
-## Version 0.5 (en préparation, 20 décembre 2026) : l'IA aide à remplir les fiches
+## Version 0.61 (20 décembre 2026) : continuer après les nouvelles fiches du jour
+
+Après les 10 nouvelles fiches du jour, Lexik n'avait plus rien à proposer avant le lendemain.
+
+- Un bouton **Apprendre 10 fiches de plus** apparaît en fin de séance et sur l'accueil, une fois les nouvelles fiches du jour vues. On peut le réutiliser autant de fois qu'on veut.
+- Le réglage *Nouvelles fiches par jour* ne change pas : le lendemain, on repart avec le nombre habituel.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Par-dessus la **0.5 ou la 0.6**, téléverser tout le contenu de `site/` :
+  - `index.html`, `manifest.webmanifest`, `sw.js`, les icônes et tout le dossier `assets/` ;
+  - `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php` ni au `.htaccess`.
+
+## Version 0.6 (en préparation, 20 décembre 2026) : dictée, expressions et Lexik sur l'écran d'accueil
+
+Deux nouveaux exercices dans les séances, et Lexik s'installe comme une application.
+
+- **Dictée** : Lexik prononce le mot ou l'expression en anglais, et on l'écrit (la traduction est donnée en indice). Le bouton 🔊 *Écouter* permet de réécouter. Dans le bus ou en réunion, *Pas de son pour l'instant* remplace les dictées par un autre exercice jusqu'à la fin de la séance.
+- **Exercice sur les expressions** (idiomes, proverbes, verbes à particule) : soit retrouver **ce que l'expression veut vraiment dire** parmi 4 propositions (avec le mot à mot en aide, pour voir le piège), soit retrouver **l'expression anglaise** qui correspond à un sens en français. Il remplace, pour ces fiches, la traduction tapée en français, difficile à corriger.
+- **Les exercices tournent** : à chaque révision d'une fiche, Lexik passe au suivant (traduction, phrase à trous, anglais à écrire, dictée…), pour la connaître dans les deux sens, à l'écrit comme à l'oral.
+- **Lexik sur l'écran d'accueil** : sur téléphone, tablette ou ordinateur, Lexik peut s'installer comme une application (icône, plein écran). Le bouton *Installer Lexik* se trouve dans **Réglages** ; sur iPhone, Réglages explique comment faire depuis Safari.
+- **Réseau qui coupe** : une séance commencée continue sans réseau. Les réponses sont gardées dans le téléphone et envoyées dès que la connexion revient (un message l'indique). La date de chaque réponse est conservée, donc les prochaines révisions sont bien calculées. Il faut tout de même du réseau pour ouvrir Lexik et lancer la séance.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `manifest.webmanifest`, `sw.js`, `icone-192.png`, `icone-512.png`, `icone-masquable-512.png`, `apple-touch-icon.png` (**nouveaux**, à la racine de Lexik, à côté de `index.html`) ;
+  - `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php` ni au `.htaccess`.
+
+## Version 0.5 (20 décembre 2026) : l'IA aide à remplir les fiches
 
 Créer une fiche complète prend du temps : l'IA (Claude, d'Anthropic) propose maintenant le contenu, et chacun relit avant d'enregistrer.
 

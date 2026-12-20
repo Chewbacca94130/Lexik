@@ -13,6 +13,9 @@ require_once __DIR__ . '/fsrs.php';
 // SUPPOSITION : 100 révisions au plus par séance, pour qu'une longue absence ne donne pas une séance interminable.
 const MAX_REVISIONS_SEANCE = 100;
 
+// « Apprendre 10 fiches de plus » : nouvelles fiches ajoutées à la demande, au-delà de la limite du jour.
+const NOUVELLES_EN_PLUS = 10;
+
 /**
  * Paquets étudiés par le membre : ceux qu'il a choisis (« J'étudie ce thème »).
  * SUPPOSITION : tant qu'il n'en a choisi aucun, il étudie tous les paquets communs et ses propres paquets.
@@ -64,12 +67,30 @@ function reponses_du_jour(int $idMembre): int
     return (int) $st->fetchColumn();
 }
 
-/** Combien de révisions dues et de nouvelles fiches attendent le membre aujourd'hui. */
+/** Nombre de fiches jamais vues dans les thèmes étudiés. */
+function compter_non_vues(array $m): int
+{
+    $ids = paquets_etudies($m);
+    if (!$ids) return 0;
+    $st = db()->prepare(
+        "SELECT COUNT(*) FROM lexik_fiches f
+         LEFT JOIN lexik_progression pr ON pr.fiche_id = f.id AND pr.utilisateur_id = ?
+         WHERE f.actif = 1 AND f.paquet_id IN (" . implode(',', $ids) . ") AND " . condition_pas_evidente($m) . "
+           AND (pr.fiche_id IS NULL OR pr.etat = 'nouvelle')"
+    );
+    $st->execute([$m['id']]);
+    return (int) $st->fetchColumn();
+}
+
+/**
+ * Combien de révisions dues et de nouvelles fiches attendent le membre aujourd'hui.
+ * « encore » : fiches qu'il peut apprendre en plus, une fois la limite du jour atteinte.
+ */
 function resume_du_jour(array $m): array
 {
     $ids = paquets_etudies($m);
     $resteNouvelles = max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
-    if (!$ids) return ['revisions' => 0, 'nouvelles' => 0, 'reponses' => reponses_du_jour((int) $m['id'])];
+    if (!$ids) return ['revisions' => 0, 'nouvelles' => 0, 'encore' => 0, 'reponses' => reponses_du_jour((int) $m['id'])];
     $liste = implode(',', $ids);
     $pasEvidente = condition_pas_evidente($m);
     $pdo = db();
@@ -80,14 +101,9 @@ function resume_du_jour(array $m): array
     );
     $st->execute([$m['id']]);
     $revisions = min(MAX_REVISIONS_SEANCE, (int) $st->fetchColumn());
-    $st = $pdo->prepare(
-        "SELECT COUNT(*) FROM lexik_fiches f
-         LEFT JOIN lexik_progression pr ON pr.fiche_id = f.id AND pr.utilisateur_id = ?
-         WHERE f.actif = 1 AND f.paquet_id IN ($liste) AND $pasEvidente AND (pr.fiche_id IS NULL OR pr.etat = 'nouvelle')"
-    );
-    $st->execute([$m['id']]);
-    $nouvelles = min($resteNouvelles, (int) $st->fetchColumn());
-    return ['revisions' => $revisions, 'nouvelles' => $nouvelles, 'reponses' => reponses_du_jour((int) $m['id'])];
+    $nonVues = compter_non_vues($m);
+    $nouvelles = min($resteNouvelles, $nonVues);
+    return ['revisions' => $revisions, 'nouvelles' => $nouvelles, 'encore' => min(NOUVELLES_EN_PLUS, $nonVues - $nouvelles), 'reponses' => reponses_du_jour((int) $m['id'])];
 }
 
 /** Contenu d'une fiche utile pendant la séance. */
@@ -121,7 +137,7 @@ function fiches_pour_seance(array $idsFiches): array
 function leurres(array $fiche, int $nombre = 3): array
 {
     $st = db()->prepare(
-        "SELECT terme, traduction FROM lexik_fiches
+        "SELECT terme, traduction, sens_reel FROM lexik_fiches
          WHERE actif = 1 AND id <> ? AND paquet_id = ? AND traduction <> ? AND terme <> ?
          ORDER BY (type = ?) DESC, (categorie = ?) DESC, RAND() LIMIT 12"
     );
@@ -129,23 +145,29 @@ function leurres(array $fiche, int $nombre = 3): array
     $lignes = $st->fetchAll();
     if (count($lignes) < $nombre) {
         // Petit paquet : on complète avec des fiches communes.
-        $st = db()->prepare("SELECT f.terme, f.traduction FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
+        $st = db()->prepare("SELECT f.terme, f.traduction, f.sens_reel FROM lexik_fiches f JOIN lexik_paquets p ON p.id = f.paquet_id
                              WHERE f.actif = 1 AND f.id <> ? AND p.proprietaire_id IS NULL ORDER BY RAND() LIMIT 12");
         $st->execute([$fiche['id']]);
         $lignes = array_merge($lignes, $st->fetchAll());
     }
     $trad = [];
     $termes = [];
+    $sens = [];   // « vrais sens » d'autres expressions, pour l'exercice sur les expressions (0.6)
     foreach ($lignes as $l) {
         $t = trim(explode('/', $l['traduction'])[0]);
         if (count($trad) < $nombre && !in_array($t, $trad, true)) $trad[] = $t;
         if (count($termes) < $nombre && !in_array($l['terme'], $termes, true)) $termes[] = $l['terme'];
+        $s = trim((string) $l['sens_reel']);
+        if ($s !== '' && $s !== trim((string) ($fiche['sens_reel'] ?? '')) && count($sens) < $nombre && !in_array($s, $sens, true)) $sens[] = $s;
     }
-    return ['traductions' => $trad, 'termes' => $termes];
+    return ['traductions' => $trad, 'termes' => $termes, 'sens' => $sens];
 }
 
-/** Construit la séance : liste ordonnée de fiches, avec leur état et de quoi faire un QCM. */
-function construire_seance(array $m): array
+/**
+ * Construit la séance : liste ordonnée de fiches, avec leur état et de quoi faire un QCM.
+ * $enPlus : nombre de nouvelles fiches demandées au-delà de la limite du jour (0 : limite du jour habituelle).
+ */
+function construire_seance(array $m, int $enPlus = 0): array
 {
     $ids = paquets_etudies($m);
     if (!$ids) return [];
@@ -162,7 +184,7 @@ function construire_seance(array $m): array
     $st->execute([$m['id']]);
     $dues = $st->fetchAll();
 
-    $reste = max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
+    $reste = $enPlus > 0 ? $enPlus : max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
     $nouvelles = [];
     if ($reste > 0) {
         // Nouvelles fiches : dans l'ordre de création, tous thèmes mélangés (un grand thème peut contenir plusieurs centaines de fiches :

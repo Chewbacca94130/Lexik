@@ -1,12 +1,13 @@
 <script setup>
 // Séance de révision du jour : découverte des nouvelles fiches, QCM, saisie, phrase à trous,
-// puis une note de 1 à 4 après chaque réponse (révision espacée calculée par le serveur).
+// dictée et sens des expressions (0.6), puis une note de 1 à 4 après chaque réponse (révision espacée calculée par le serveur).
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from "vue";
-import { lire, envoyer } from "../api.js";
+import { lire } from "../api.js";
+import { envoyerReponse } from "../hors-ligne.js";
 import { t } from "../i18n.js";
 import { TYPES } from "../libelles.js";
 import { verifier, phraseATrous } from "../verification.js";
-import { parler } from "../voix.js";
+import { parler, voixDisponible } from "../voix.js";
 import BoutonVoix from "../composants/BoutonVoix.vue";
 
 const props = defineProps({ mode: { type: String, default: "" } });
@@ -31,7 +32,11 @@ const noteSuggeree = ref(3);
 const envoiEnCours = ref(false);
 const bilan = ref({ reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() });
 const objectif = ref({ objectif: 0, faites: 0 });
+const encore = ref(0);   // nouvelles fiches qu'on peut encore demander en fin de séance
 const champSaisie = ref(null);
+// « Pas de son pour l'instant » : plus de dictée jusqu'à la fin de la séance.
+const sansSon = ref(!voixDisponible);
+const horsLigne = ref(false);   // au moins une réponse gardée pour plus tard pendant cette séance
 let debutQuestion = Date.now();
 
 const etape = computed(() => file.value[position.value] || null);
@@ -52,21 +57,37 @@ const duree = computed(() => Math.max(1, Math.round((Date.now() - bilan.value.de
 const melanger = (liste) => liste.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 const premierSens = (traduction) => traduction.split("/")[0].trim();
 
+// Types de fiches qui ont droit à l'exercice « expression » (sens réel ou expression à retrouver).
+const EXPRESSIONS = ["idiome", "proverbe", "verbe_particule"];
+const sensReelPossible = (f) => !!f.sens_reel && (f.leurres.sens || []).length >= 2;
+
 /** Choix de l'exercice selon le stade de la fiche. */
 function exercicePour(f, passage = 0) {
   if (f.etat === "nouvelle") return { exercice: "decouverte", sens: "en-fr" };
   if (passage > 0 || f.etat !== "revision" || f.repetitions < 2) return { exercice: "qcm", sens: "en-fr" };
-  // En révision : on alterne la saisie du français, la saisie de l'anglais et la phrase à trous.
-  const tour = f.repetitions % 3;
-  if (tour === 1 && f.exemples.some((e) => phraseATrous(e.phrase, f.terme))) return { exercice: "trous", sens: "fr-en" };
-  if (tour === 2) return { exercice: "saisie", sens: "fr-en" };
-  return { exercice: "saisie", sens: "en-fr" };
+  // En révision : on fait tourner les exercices possibles pour cette fiche.
+  // SUPPOSITION : pour une expression, l'exercice « expression » remplace la traduction tapée en français (difficile à corriger).
+  const tours = [];
+  if (EXPRESSIONS.includes(f.type)) tours.push({ exercice: "idiome", sens: sensReelPossible(f) ? "en-fr" : "fr-en" });
+  else tours.push({ exercice: "saisie", sens: "en-fr" });
+  if (f.exemples.some((e) => phraseATrous(e.phrase, f.terme))) tours.push({ exercice: "trous", sens: "fr-en" });
+  tours.push({ exercice: "saisie", sens: "fr-en" });
+  if (!sansSon.value) tours.push({ exercice: "dictee", sens: "audio" });
+  return tours[f.repetitions % tours.length];
 }
 
 function creerEtape(f, exercice, sens, passage = 0) {
   const etapeCree = { fiche: f, exercice, sens, passage };
   if (exercice === "qcm") {
     etapeCree.choix = melanger([premierSens(f.traduction), ...f.leurres.traductions.slice(0, 3)]);
+  } else if (exercice === "idiome" && sens === "en-fr") {
+    // Que veut vraiment dire l'expression ? (son sens réel parmi ceux d'autres expressions)
+    etapeCree.bonne = f.sens_reel;
+    etapeCree.choix = melanger([f.sens_reel, ...f.leurres.sens.slice(0, 3)]);
+  } else if (exercice === "idiome") {
+    // Quelle expression anglaise correspond à ce sens ?
+    etapeCree.bonne = f.terme;
+    etapeCree.choix = melanger([f.terme, ...f.leurres.termes.slice(0, 3)]);
   }
   return etapeCree;
 }
@@ -77,9 +98,16 @@ function insererPlusLoin(etapeCree, ecart) {
   file.value.splice(indice, 0, etapeCree);
 }
 
-onMounted(async () => {
+/** Charge une séance : celle du jour, « mes mots ratés » (rates) ou des fiches de plus (plus). */
+async function charger(mode) {
+  chargement.value = true;
+  erreur.value = "";
   try {
-    const r = await lire("api/revision.php?action=seance" + (props.mode === "rates" ? "&mode=rates" : ""));
+    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : ""));
+    position.value = 0;
+    phase.value = "question";
+    bilan.value = { reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() };
+    encore.value = r.encore;
     file.value = r.fiches.map((f) => {
       const { exercice, sens } = exercicePour(f);
       return creerEtape(f, exercice, sens);
@@ -92,6 +120,10 @@ onMounted(async () => {
   } finally {
     chargement.value = false;
   }
+}
+
+onMounted(async () => {
+  await charger(props.mode);
   window.addEventListener("keydown", raccourcis);
 });
 onBeforeUnmount(() => window.removeEventListener("keydown", raccourcis));
@@ -102,6 +134,7 @@ async function preparerQuestion() {
   debutQuestion = Date.now();
   await nextTick();
   champSaisie.value?.focus();
+  if (etape.value?.exercice === "dictee" && phase.value === "question") parler(aDicter(fiche.value));
 }
 
 /** Nouvelle fiche vue : elle sera interrogée en QCM un peu plus loin. */
@@ -109,7 +142,7 @@ async function apresDecouverte() {
   const f = fiche.value;
   envoiEnCours.value = true;
   try {
-    await envoyer("api/revision.php", { action: "decouverte", fiche_id: f.id });
+    await envoyerReponse({ action: "decouverte", fiche_id: f.id });
     bilan.value.nouvelles++;
     f.etat = "apprentissage";
     insererPlusLoin(creerEtape(f, "qcm", "en-fr"), 3);
@@ -124,7 +157,7 @@ async function apresDecouverte() {
 async function jeConnais() {
   envoiEnCours.value = true;
   try {
-    await envoyer("api/revision.php", { action: "connue", fiche_id: fiche.value.id, connue: true });
+    await envoyerReponse({ action: "connue", fiche_id: fiche.value.id, connue: true });
     suivante();
   } catch (e) {
     erreur.value = e.message;
@@ -137,13 +170,37 @@ function corriger(statut, reponse, attendu) {
   resultat.value = { statut, reponse, attendu };
   noteSuggeree.value = statut === "faux" ? 1 : statut === "presque" ? 2 : 3;
   phase.value = "correction";
-  if (etape.value.sens === "fr-en" || etape.value.exercice === "qcm") parler(fiche.value.terme);
+  if (["fr-en", "audio"].includes(etape.value.sens) || ["qcm", "idiome"].includes(etape.value.exercice)) parler(fiche.value.terme);
 }
 
 function choisir(choix) {
   if (phase.value !== "question") return;
+  if (etape.value.exercice === "idiome") {
+    corriger(choix === etape.value.bonne ? "exact" : "faux", choix, etape.value.bonne);
+    return;
+  }
   const juste = choix === premierSens(fiche.value.traduction);
   corriger(juste ? "exact" : "faux", choix, fiche.value.traduction);
+}
+
+/** La bonne réponse d'un choix multiple (QCM ou expression), pour la mettre en vert. */
+function bonChoix(c) {
+  if (etape.value.exercice === "idiome") return c === etape.value.bonne;
+  return c === resultat.value.attendu.split("/")[0].trim();
+}
+
+/** Dictée : on réécoute, ou on passe à un autre exercice si on ne peut pas mettre le son. */
+// Pour une fiche à plusieurs variantes (« a syringe / a needle »), on ne dicte que la première.
+const aDicter = (f) => premierSens(f.terme);
+const reecouter = () => parler(aDicter(fiche.value));
+function couperSon() {
+  sansSon.value = true;
+  // La dictée en cours et toutes celles à venir deviennent « Comment dit-on en anglais ».
+  for (let i = position.value; i < file.value.length; i++) {
+    const e = file.value[i];
+    if (e.exercice === "dictee") file.value.splice(i, 1, creerEtape(e.fiche, "saisie", "fr-en", e.passage));
+  }
+  preparerQuestion();
 }
 
 function validerSaisie() {
@@ -152,6 +209,14 @@ function validerSaisie() {
   let attendu;
   let langue;
   if (etape.value.exercice === "trous") { attendu = trous.value?.reponse || f.terme; langue = "en"; }
+  else if (etape.value.exercice === "dictee") {
+    // La variante dictée, ou bien la fiche entière recopiée telle quelle.
+    attendu = aDicter(f);
+    const entiere = verifier(saisie.value.replace(/\s*\/\s*/g, " "), f.terme.replace(/\s*\/\s*/g, " "), "en");
+    const statut = entiere === "exact" ? "exact" : verifier(saisie.value, attendu, "en");
+    corriger(statut, saisie.value, f.terme);
+    return;
+  }
   else if (etape.value.sens === "fr-en") { attendu = f.terme; langue = "en"; }
   else { attendu = f.traduction; langue = "fr"; }
   corriger(verifier(saisie.value, attendu, langue), saisie.value, attendu);
@@ -162,10 +227,16 @@ async function noter(note) {
   envoiEnCours.value = true;
   const e = etape.value;
   try {
-    const r = await envoyer("api/revision.php", {
+    let r = await envoyerReponse({
       action: "repondre", fiche_id: e.fiche.id, note, exercice: e.exercice, sens: e.sens,
       juste: resultat.value.statut !== "faux", reponse: resultat.value.reponse || "", duree_ms: Date.now() - debutQuestion,
     });
+    if (r) horsLigne.value = false;   // le réseau est revenu
+    else {
+      // Pas de réseau : réponse gardée pour plus tard ; « À revoir » fait revenir la fiche comme d'habitude.
+      horsLigne.value = true;
+      r = { a_revoir: note === 1, etat: "reapprentissage" };
+    }
     bilan.value.reponses++;
     objectif.value.faites++;
     if (resultat.value.statut !== "faux") bilan.value.justes++;
@@ -185,7 +256,7 @@ function suivante() {
   position.value++;
   if (position.value >= file.value.length) {
     phase.value = "fin";
-    envoyer("api/revision.php", { action: "fin", reponses: bilan.value.reponses, justes: bilan.value.justes }).catch(() => {});
+    envoyerReponse({ action: "fin", reponses: bilan.value.reponses, justes: bilan.value.justes }).catch(() => {});
     return;
   }
   phase.value = "question";
@@ -198,7 +269,7 @@ function raccourcis(ev) {
   if (phase.value === "correction") {
     if (["1", "2", "3", "4"].includes(ev.key)) { ev.preventDefault(); noter(Number(ev.key)); }
     else if (ev.key === "Enter") { ev.preventDefault(); noter(noteSuggeree.value); }
-  } else if (phase.value === "question" && etape.value?.exercice === "qcm" && ["1", "2", "3", "4"].includes(ev.key)) {
+  } else if (phase.value === "question" && ["qcm", "idiome"].includes(etape.value?.exercice) && ["1", "2", "3", "4"].includes(ev.key)) {
     const c = choixQcm.value[Number(ev.key) - 1];
     if (c) { ev.preventDefault(); choisir(c); }
   }
@@ -223,11 +294,13 @@ function raccourcis(ev) {
       </template>
       <template v-else>
         <h1>{{ mode === "rates" ? t("Aucun mot raté à revoir") : t("Rien à réviser pour l’instant") }}</h1>
-        <p class="aide">{{ t("Toutes vos révisions sont à jour. Revenez demain, ou augmentez le nombre de nouvelles fiches par jour dans vos réglages.") }}</p>
+        <p class="aide">{{ t("Toutes vos révisions sont à jour. Les fiches déjà vues reviendront dans les prochains jours.") }}</p>
       </template>
       <p v-if="objectif.objectif" class="aide">{{ t("Objectif du jour : {0} réponses sur {1}.", objectif.faites, objectif.objectif) }}</p>
+      <p v-if="encore" class="aide">{{ t("Envie de continuer ? Chaque nouvelle fiche reviendra plusieurs fois les jours suivants : allez-y à votre rythme.") }}</p>
       <div class="barre-actions">
-        <RouterLink class="bouton" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
+        <button v-if="encore" type="button" @click="charger('plus')">{{ encore === 1 ? t("Apprendre 1 fiche de plus") : t("Apprendre {0} fiches de plus", encore) }}</button>
+        <RouterLink class="bouton" :class="{ secondaire: encore }" to="/">{{ t("Retour à l’accueil") }}</RouterLink>
         <RouterLink class="bouton secondaire" :to="{ name: 'progression' }">{{ t("Voir ma progression") }}</RouterLink>
       </div>
     </div>
@@ -238,6 +311,7 @@ function raccourcis(ev) {
         <div :style="{ width: (100 * position / total) + '%' }"></div>
       </div>
       <p class="aide compteur">{{ t("Fiche {0} sur {1}", position + 1, total) }}</p>
+      <p v-if="horsLigne" class="aide hors-ligne">{{ t("Pas de réseau : vos réponses sont gardées et partiront dès que la connexion reviendra.") }}</p>
 
       <!-- Découverte d'une nouvelle fiche -->
       <article v-if="etape.exercice === 'decouverte'" class="carte fiche">
@@ -262,12 +336,24 @@ function raccourcis(ev) {
 
       <!-- Questions -->
       <article v-else class="carte question">
-        <template v-if="etape.exercice === 'qcm'">
-          <p class="consigne">{{ t("Que veut dire :") }}</p>
-          <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+        <template v-if="etape.exercice === 'qcm' || etape.exercice === 'idiome'">
+          <template v-if="etape.exercice === 'idiome' && etape.sens === 'en-fr'">
+            <p class="consigne">{{ t("Que veut vraiment dire cette expression ?") }}</p>
+            <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+            <p v-if="fiche.sens_litteral" class="aide">{{ t("Mot à mot : {0}", fiche.sens_litteral) }}</p>
+          </template>
+          <template v-else-if="etape.exercice === 'idiome'">
+            <p class="consigne">{{ t("Quelle expression anglaise veut dire :") }}</p>
+            <h1>{{ fiche.equivalent || fiche.traduction }}</h1>
+            <p v-if="fiche.sens_reel" class="aide">{{ fiche.sens_reel }}</p>
+          </template>
+          <template v-else>
+            <p class="consigne">{{ t("Que veut dire :") }}</p>
+            <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
+          </template>
           <div class="choix">
-            <button v-for="(c, i) in choixQcm" :key="c" type="button"
-                    :class="{ bon: phase === 'correction' && c === resultat.attendu.split('/')[0].trim(), mauvais: phase === 'correction' && c === resultat.reponse && resultat.statut === 'faux' }"
+            <button v-for="(c, i) in choixQcm" :key="c" type="button" :lang="etape.exercice === 'idiome' && etape.sens === 'fr-en' ? 'en' : null"
+                    :class="{ bon: phase === 'correction' && bonChoix(c), mauvais: phase === 'correction' && c === resultat.reponse && resultat.statut === 'faux' }"
                     :disabled="phase !== 'question'" @click="choisir(c)">
               <span class="touche">{{ i + 1 }}</span> {{ c }}
             </button>
@@ -280,6 +366,14 @@ function raccourcis(ev) {
             <p class="phrase-trous" lang="en">{{ trous.texte }}</p>
             <p class="aide">{{ trous.traduction || fiche.traduction }}</p>
           </template>
+          <template v-else-if="etape.exercice === 'dictee'">
+            <p class="consigne">{{ t("Écoutez, puis écrivez ce que vous entendez :") }}</p>
+            <div class="barre-actions">
+              <button type="button" class="ecouter" @click="reecouter">🔊 {{ t("Écouter") }}</button>
+              <button v-if="phase === 'question'" type="button" class="lien" @click="couperSon">{{ t("Pas de son pour l’instant") }}</button>
+            </div>
+            <p class="aide">{{ t("Indice : {0}", fiche.traduction) }}</p>
+          </template>
           <template v-else-if="etape.sens === 'fr-en'">
             <p class="consigne">{{ t("Comment dit-on en anglais :") }}</p>
             <h1>{{ fiche.traduction }}</h1>
@@ -289,11 +383,11 @@ function raccourcis(ev) {
             <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
           </template>
           <label class="visuellement-cache" for="reponse">{{ t("Votre réponse") }}</label>
-          <input id="reponse" ref="champSaisie" v-model="saisie" :lang="etape.sens === 'fr-en' ? 'en' : 'fr'" autocomplete="off" autocapitalize="off" spellcheck="false"
+          <input id="reponse" ref="champSaisie" v-model="saisie" :lang="etape.sens === 'en-fr' ? 'fr' : 'en'" autocomplete="off" autocapitalize="off" spellcheck="false"
                  :readonly="phase !== 'question'" :placeholder="t('Votre réponse')">
           <div v-if="phase === 'question'" class="barre-actions">
             <button type="submit">{{ t("Valider") }}</button>
-            <button type="button" class="secondaire" @click="corriger('faux', '', etape.sens === 'fr-en' || etape.exercice === 'trous' ? fiche.terme : fiche.traduction)">{{ t("Je ne sais pas") }}</button>
+            <button type="button" class="secondaire" @click="corriger('faux', '', etape.sens === 'en-fr' && etape.exercice !== 'trous' ? fiche.traduction : fiche.terme)">{{ t("Je ne sais pas") }}</button>
           </div>
         </form>
 

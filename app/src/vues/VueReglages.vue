@@ -4,6 +4,7 @@ import { envoyer } from "../api.js";
 import { session } from "../session.js";
 import { t } from "../i18n.js";
 import { voixDisponible, parler } from "../voix.js";
+import { installable, installe, surIphone, installer } from "../installation.js";
 
 const r = session.membre.reglages;
 const formulaire = ref({
@@ -60,5 +61,17 @@ function essayerAccent() {
       <p v-if="message" class="message-ok">{{ message }}</p>
       <div class="barre-actions"><button type="submit" :disabled="enCours">{{ t("Enregistrer") }}</button></div>
     </form>
+
+    <div class="carte installation">
+      <h2>{{ t("Lexik sur cet appareil") }}</h2>
+      <p v-if="installe" class="message-ok">{{ t("Lexik est installé sur cet appareil.") }}</p>
+      <template v-else>
+        <p class="aide">{{ t("Installez Lexik pour l’ouvrir d’un geste, comme une application, depuis l’écran d’accueil.") }}</p>
+        <button v-if="installable" type="button" @click="installer">{{ t("Installer Lexik") }}</button>
+        <p v-else-if="surIphone" class="aide">{{ t("Sur iPhone ou iPad : dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ».") }}</p>
+        <p v-else class="aide">{{ t("Dans le menu du navigateur, choisissez « Installer Lexik » ou « Ajouter à l’écran d’accueil ».") }}</p>
+      </template>
+      <p class="aide">{{ t("Une séance commencée continue même si le réseau coupe : les réponses partent dès qu’il revient.") }}</p>
+    </div>
   </section>
 </template>
