@@ -48,7 +48,7 @@
 ## Déploiement (manuel)
 - Pas de déploiement automatique : Olivier lance les migrations dans phpMyAdmin puis téléverse les fichiers par FTP.
 - Toujours préparer un dossier de livraison `a-envoyer-0.X/` (ignoré par Git) avec `npm run livraison -- 0.X <référence>` (ex. `main` ou l'étiquette de la version précédente ; sans référence = installation complète). Il contient `site/` (application construite + fichiers PHP nouveaux ou modifiés), `base/` (scripts SQL), **le `CHANGELOG.md`** et le `LISEZMOI.md`, à écrire avant dans `livraisons/LISEZMOI-0.X.md`. Joindre l'archive .zip dans la conversation.
-- **À chaque version, créer aussi ce dossier (et son .zip) dans le dépôt local d'Olivier, `D:\Dev\Lexik`** (demande d'Olivier, 19/12/2026) : récupérer la branche, puis lancer `npm run livraison` sur son PC.
+- **Pour chaque PR (chaque version), toujours créer aussi ce dossier (et son .zip) dans le dépôt local d'Olivier, `D:\Dev\Lexik`**, sans attendre qu'il le demande (demande d'Olivier, 19/12/2026, redite le 21/12/2026) : sur son PC (session Remote Control), récupérer la branche de la PR, puis lancer `npm run livraison -- 0.X <référence>`. Si la PR change ensuite, refaire le dossier. Dire dans la réponse que le dossier local est prêt (ou pourquoi il ne l'est pas).
 - Quand l'application Vue change, téléverser `index.html` **et** tout le dossier `assets/` (les anciens fichiers de `assets/` peuvent être supprimés du serveur).
 - Ne jamais écraser `includes/config.php` ni le `.htaccess` du serveur s'il a été adapté.
 
