@@ -37,9 +37,9 @@
 
 ## Base de données
 - **Toutes les tables commencent par `lexik_`** (décision d'Olivier, 19/12/2026) : la base OVH contient aussi les données du site debacker.ca. Toute nouvelle table, requête ou migration doit utiliser ce préfixe, et ne jamais toucher à une table sans ce préfixe.
-- Nouvelle installation : `database/schema.sql`, `database/donnees_initiales.sql`, puis `database/migration_002_vocabulaire_thematique.sql` (vocabulaire thématique, données seulement, généré par `outils/generer_vocabulaire_thematique.py`) et `database/migration_003_grands_themes.sql` (regroupement en 12 thèmes).
+- Nouvelle installation : `database/schema.sql`, `database/donnees_initiales.sql`, puis `database/migration_002_vocabulaire_thematique.sql` (vocabulaire thématique, données seulement, généré par `outils/generer_vocabulaire_thematique.py`), `database/migration_003_grands_themes.sql` (regroupement en 12 thèmes) et `database/migration_004_sens_et_groupes.sql` (réglages sens des questions et taille des groupes).
 - **Vocabulaire de l'interface** : on dit « thème » (*topic*), jamais « paquet » (décision d'Olivier, 20/12/2026). Dans le code et la base, le nom technique reste `paquet` (`lexik_paquets`, `paquet_id`). Le « sous-thème » d'une fiche est la colonne `categorie`.
-- Toute modification de structure = nouvelle migration `database/migration_NNN_sujet.sql` (à partir de 004), numérotée à la suite ; vérifier le dernier numéro sur `main` et dans les PR ouvertes. Mettre aussi à jour `schema.sql`.
+- Toute modification de structure = nouvelle migration `database/migration_NNN_sujet.sql` numérotée à la suite (prochaine : 005) ; vérifier le dernier numéro sur `main` et dans les PR ouvertes. Mettre aussi à jour `schema.sql`.
 - En-tête de migration : à exécuter une fois dans phpMyAdmin, **avant** de téléverser le code.
 
 ## Statistiques d'utilisation
@@ -48,7 +48,7 @@
 ## Déploiement (manuel)
 - Pas de déploiement automatique : Olivier lance les migrations dans phpMyAdmin puis téléverse les fichiers par FTP.
 - Toujours préparer un dossier de livraison `a-envoyer-0.X/` (ignoré par Git) avec `npm run livraison -- 0.X <référence>` (ex. `main` ou l'étiquette de la version précédente ; sans référence = installation complète). Il contient `site/` (application construite + fichiers PHP nouveaux ou modifiés), `base/` (scripts SQL), **le `CHANGELOG.md`** et le `LISEZMOI.md`, à écrire avant dans `livraisons/LISEZMOI-0.X.md`. Joindre l'archive .zip dans la conversation.
-- **À chaque version, créer aussi ce dossier (et son .zip) dans le dépôt local d'Olivier, `D:\Dev\Lexik`** (demande d'Olivier, 19/12/2026) : récupérer la branche, puis lancer `npm run livraison` sur son PC.
+- **Pour chaque PR (chaque version), toujours créer aussi ce dossier (et son .zip) dans le dépôt local d'Olivier, `D:\Dev\Lexik`**, sans attendre qu'il le demande (demande d'Olivier, 19/12/2026, redite le 21/12/2026) : sur son PC (session Remote Control), récupérer la branche de la PR, puis lancer `npm run livraison -- 0.X <référence>`. Si la PR change ensuite, refaire le dossier. Dire dans la réponse que le dossier local est prêt (ou pourquoi il ne l'est pas).
 - Quand l'application Vue change, téléverser `index.html` **et** tout le dossier `assets/` (les anciens fichiers de `assets/` peuvent être supprimés du serveur).
 - Ne jamais écraser `includes/config.php` ni le `.htaccess` du serveur s'il a été adapté.
 
