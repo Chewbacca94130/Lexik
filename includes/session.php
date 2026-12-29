@@ -46,7 +46,7 @@ function membre_connecte(): ?array
     if ($id === 0) $id = reprendre_avec_souvenir();
     $cache = null;
     if ($id > 0) {
-        $st = db()->prepare('SELECT id, nom, courriel, role, actif, nouvelles_par_jour, objectif_quotidien, accent, afficher_transparents
+        $st = db()->prepare('SELECT id, nom, courriel, role, actif, nouvelles_par_jour, objectif_quotidien, accent, afficher_transparents, sens_revision, taille_groupe
                              FROM lexik_utilisateurs WHERE id = ?');
         $st->execute([$id]);
         $m = $st->fetch();

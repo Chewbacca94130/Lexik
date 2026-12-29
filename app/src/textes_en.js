@@ -242,4 +242,18 @@ export default {
   "Apprendre 1 fiche de plus": "Learn 1 more card",
   "Apprendre {0} fiches de plus": "Learn {0} more cards",
   "Envie de continuer ? Chaque nouvelle fiche reviendra plusieurs fois les jours suivants : allez-y à votre rythme.": "Want to keep going? Each new card will come back several times over the next few days, so go at your own pace.",
+  // 0.62
+  "Tous les thèmes que j’étudie": "All the topics I study",
+  "{0} thèmes choisis": "{0} topics selected",
+  "Thèmes de la séance : {0}": "Session topics: {0}",
+  "Cochez un ou plusieurs thèmes pour ne réviser qu’eux. Rien de coché : tous les thèmes que vous étudiez.": "Tick one or more topics to review only those. Nothing ticked: all the topics you study.",
+  "pas étudié d’habitude": "not usually studied",
+  "Revenir à tous mes thèmes": "Back to all my topics",
+  "Nouvelles fiches apprises à la suite": "New cards learned in a row",
+  "Vous découvrez ce nombre de nouvelles fiches l’une après l’autre, puis vous êtes interrogé sur ces fiches avant de passer aux suivantes.": "You discover this many new cards one after another, then you are quizzed on them before moving on to the next ones.",
+  "Sens des questions": "Question direction",
+  "Alterner anglais → français et français → anglais": "Alternate English → French and French → English",
+  "Toujours anglais → français": "Always English → French",
+  "Toujours français → anglais": "Always French → English",
+  "La dictée reste proposée dans tous les cas, sauf si vous coupez le son.": "Dictation is still offered in every case, unless you turn the sound off.",
 };

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Résumé affiché sur l'écran d'accueil du membre connecté.
+//   GET [?themes=3,7] : chiffres du jour pour ces thèmes seulement (sinon tous les thèmes étudiés).
 
 require __DIR__ . '/_boot.php';
 require_once __DIR__ . '/../includes/revision.php';
@@ -23,9 +24,10 @@ $paquets = $pdo->prepare(
      GROUP BY p.id ORDER BY p.position, p.nom'
 );
 $paquets->execute([$seuil, $m['id']]);
+$etudies = paquets_etudies($m);
 $liste = array_map(fn($p) => [
     'id' => (int) $p['id'], 'nom' => $p['nom'], 'description' => $p['description'], 'commun' => $p['proprietaire_id'] === null,
-    'fiches' => (int) $p['fiches'], 'evidentes' => (int) $p['evidentes'],
+    'fiches' => (int) $p['fiches'], 'evidentes' => (int) $p['evidentes'], 'etudie' => in_array((int) $p['id'], $etudies, true),
 ], $paquets->fetchAll());
 
 journaliser((int) $m['id'], 'page', 'accueil');
@@ -33,5 +35,5 @@ repondre([
     'paquets' => $liste,
     'total_fiches' => array_sum(array_column($liste, 'fiches')),
     'total_evidentes' => array_sum(array_column($liste, 'evidentes')),
-    'aujourdhui' => resume_du_jour($m) + ['objectif' => (int) $m['objectif_quotidien']],
+    'aujourdhui' => resume_du_jour($m, paquets_seance($m, $_GET['themes'] ?? '')) + ['objectif' => (int) $m['objectif_quotidien']],
 ]);

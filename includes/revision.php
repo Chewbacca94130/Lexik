@@ -36,6 +36,22 @@ function paquets_etudies(array $m): array
     return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
 }
 
+/**
+ * Thèmes de la séance : ceux que le membre a cochés pour cette séance (paramètre « themes », ex. « 3,7,9 »),
+ * s'ils lui sont visibles ; sinon, tous les thèmes qu'il étudie.
+ * SUPPOSITION : on peut aussi réviser un thème visible qu'on n'étudie pas d'habitude.
+ */
+function paquets_seance(array $m, mixed $choix): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', is_string($choix) ? $choix : '')), fn($i) => $i > 0)));
+    if (!$ids) return paquets_etudies($m);
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $st = db()->prepare("SELECT id FROM lexik_paquets WHERE id IN ($marques) AND (proprietaire_id IS NULL OR partage = 1 OR proprietaire_id = ?)");
+    $st->execute([...$ids, $m['id']]);
+    $visibles = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+    return $visibles ?: paquets_etudies($m);
+}
+
 function paquets_choisis(array $m): array
 {
     $st = db()->prepare('SELECT paquet_id FROM lexik_utilisateur_paquets WHERE utilisateur_id = ?');
@@ -68,9 +84,9 @@ function reponses_du_jour(int $idMembre): int
 }
 
 /** Nombre de fiches jamais vues dans les thèmes étudiés. */
-function compter_non_vues(array $m): int
+function compter_non_vues(array $m, ?array $ids = null): int
 {
-    $ids = paquets_etudies($m);
+    $ids ??= paquets_etudies($m);
     if (!$ids) return 0;
     $st = db()->prepare(
         "SELECT COUNT(*) FROM lexik_fiches f
@@ -86,9 +102,9 @@ function compter_non_vues(array $m): int
  * Combien de révisions dues et de nouvelles fiches attendent le membre aujourd'hui.
  * « encore » : fiches qu'il peut apprendre en plus, une fois la limite du jour atteinte.
  */
-function resume_du_jour(array $m): array
+function resume_du_jour(array $m, ?array $ids = null): array
 {
-    $ids = paquets_etudies($m);
+    $ids ??= paquets_etudies($m);
     $resteNouvelles = max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
     if (!$ids) return ['revisions' => 0, 'nouvelles' => 0, 'encore' => 0, 'reponses' => reponses_du_jour((int) $m['id'])];
     $liste = implode(',', $ids);
@@ -101,7 +117,7 @@ function resume_du_jour(array $m): array
     );
     $st->execute([$m['id']]);
     $revisions = min(MAX_REVISIONS_SEANCE, (int) $st->fetchColumn());
-    $nonVues = compter_non_vues($m);
+    $nonVues = compter_non_vues($m, $ids);
     $nouvelles = min($resteNouvelles, $nonVues);
     return ['revisions' => $revisions, 'nouvelles' => $nouvelles, 'encore' => min(NOUVELLES_EN_PLUS, $nonVues - $nouvelles), 'reponses' => reponses_du_jour((int) $m['id'])];
 }
@@ -167,9 +183,9 @@ function leurres(array $fiche, int $nombre = 3): array
  * Construit la séance : liste ordonnée de fiches, avec leur état et de quoi faire un QCM.
  * $enPlus : nombre de nouvelles fiches demandées au-delà de la limite du jour (0 : limite du jour habituelle).
  */
-function construire_seance(array $m, int $enPlus = 0): array
+function construire_seance(array $m, int $enPlus = 0, ?array $ids = null): array
 {
-    $ids = paquets_etudies($m);
+    $ids ??= paquets_etudies($m);
     if (!$ids) return [];
     $liste = implode(',', $ids);
     $pasEvidente = condition_pas_evidente($m);
@@ -183,17 +199,19 @@ function construire_seance(array $m, int $enPlus = 0): array
     );
     $st->execute([$m['id']]);
     $dues = $st->fetchAll();
+    // Les plus en retard sont choisies d'abord (au plus MAX_REVISIONS_SEANCE), puis présentées dans le désordre.
+    shuffle($dues);
 
     $reste = $enPlus > 0 ? $enPlus : max(0, (int) $m['nouvelles_par_jour'] - nouvelles_du_jour((int) $m['id']));
     $nouvelles = [];
     if ($reste > 0) {
-        // Nouvelles fiches : dans l'ordre de création, tous thèmes mélangés (un grand thème peut contenir plusieurs centaines de fiches :
-        // thème par thème, les autres attendraient des semaines).
+        // Nouvelles fiches : tirées au hasard dans tous les thèmes de la séance (dans l'ordre de création, elles arrivaient
+        // par ordre alphabétique, et un grand thème de plusieurs centaines de fiches aurait fait attendre les autres).
         $st = $pdo->prepare(
             "SELECT f.id AS fiche_id FROM lexik_fiches f
              LEFT JOIN lexik_progression pr ON pr.fiche_id = f.id AND pr.utilisateur_id = ?
              WHERE f.actif = 1 AND f.paquet_id IN ($liste) AND $pasEvidente AND (pr.fiche_id IS NULL OR pr.etat = 'nouvelle')
-             ORDER BY f.id LIMIT $reste"
+             ORDER BY RAND() LIMIT $reste"
         );
         $st->execute([$m['id']]);
         $nouvelles = $st->fetchAll();

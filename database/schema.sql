@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS lexik_utilisateurs (
   objectif_quotidien   SMALLINT UNSIGNED NOT NULL DEFAULT 20,   -- réponses visées par jour
   accent               CHAR(2)      NOT NULL DEFAULT 'uk',      -- uk | us (prononciation)
   afficher_transparents TINYINT(1)  NOT NULL DEFAULT 0,         -- 1 = réviser aussi les fiches trop évidentes
+  sens_revision        VARCHAR(10)  NOT NULL DEFAULT 'alterne', -- alterne | en-fr | fr-en (sens des questions, 0.63)
+  taille_groupe        TINYINT UNSIGNED NOT NULL DEFAULT 3,     -- nouvelles fiches découvertes à la suite avant le QCM (0.63)
   derniere_connexion   DATETIME     NULL,
   cree_le              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -36,10 +38,11 @@ CREATE TABLE IF NOT EXISTS lexik_utilisateurs (
 CREATE TABLE IF NOT EXISTS lexik_invitations (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   jeton_hash   CHAR(64)     NOT NULL,
-  courriel     VARCHAR(190) NOT NULL DEFAULT '',           -- facultatif : prérempli dans le formulaire
+  courriel     VARCHAR(190) NOT NULL DEFAULT '',           -- facultatif : adresse où l'invitation est envoyée
   role         VARCHAR(20)  NOT NULL DEFAULT 'apprenant',
   cree_par     INT UNSIGNED NOT NULL,
   expire_le    DATETIME     NOT NULL,
+  envoyee_le   DATETIME     NULL,                          -- dernier envoi par courriel (0.64)
   utilisee_le  DATETIME     NULL,
   utilisee_par INT UNSIGNED NULL,
   cree_le      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

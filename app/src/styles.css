@@ -163,3 +163,9 @@ label.etude { margin: .5rem 0; }
 .hors-ligne { color: #6b4e00; }
 .ecouter { font-size: 1.05rem; }
 .installation { margin-top: 1.5rem; }
+
+/* Version 0.62 : choix des thèmes de la séance */
+.choix-themes { margin: 0 0 .8rem; }
+.choix-themes > .lien { text-align: left; }
+.liste-choix-themes { display: flex; flex-direction: column; gap: .45rem; margin-top: .6rem; padding: .7rem .8rem; border: 1px solid var(--ligne); border-radius: 10px; }
+.liste-choix-themes button { align-self: flex-start; margin-top: .3rem; }

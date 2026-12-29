@@ -1,5 +1,57 @@
 # Journal des versions — Lexik
 
+## Version 0.64 (en préparation, 29 décembre 2026) : invitations envoyées par courriel
+
+Dans **Administration → Famille → Membres et invitations** :
+
+- **L'invitation part toute seule** : indiquez l'adresse de la personne et son rôle, puis *Inviter*. Elle reçoit un courriel avec un bouton *Créer mon compte*. Si elle répond, sa réponse arrive à la personne qui l'a invitée.
+- **Relancer** : chaque invitation en attente a un bouton *Relancer*. Il renvoie le courriel avec un nouveau lien, valable 14 jours de plus (l'ancien lien ne marche plus). La date du dernier envoi est affichée.
+- Les invitations **expirées** restent dans la liste, pour pouvoir les relancer ou les annuler.
+- Une invitation créée sans adresse peut être envoyée plus tard : tapez l'adresse sur sa ligne, puis *Envoyer*.
+- Sans adresse, ou si le courriel ne peut pas partir, le lien à copier s'affiche comme avant.
+
+### Pour la mise en ligne
+- **Migrations à lancer d'abord** dans phpMyAdmin, dans l'ordre : `base/migration_004_sens_et_groupes.sql` (sauf si la 0.63 est déjà en ligne), puis `base/migration_005_envoi_invitations.sql` (ajoute une colonne à `lexik_invitations`). Les deux peuvent être relancées sans danger.
+- Puis téléverser depuis `site/` (ce dossier contient aussi la 0.62 et la 0.63) :
+  - `index.html` et **tout le dossier `assets/`** (inutile si la 0.63 est déjà en ligne) ;
+  - `admin/admin.css`, `admin/membres.php` ;
+  - `api/_boot.php`, `api/accueil.php`, `api/reglages.php`, `api/revision.php` ;
+  - `includes/activite.php`, `includes/courriel.php` (nouveau), `includes/invitations.php`, `includes/revision.php`, `includes/session.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Facultatif : pour choisir l'adresse d'expéditeur, ajouter `'courriel_expediteur' => 'adresse@votre-domaine'` dans `includes/config.php`. Sans cette ligne, c'est `lexik@` suivi du domaine principal.
+- Ne pas écraser `includes/config.php` ni le `.htaccess`.
+
+## Version 0.63 (en préparation, 20 décembre 2026) : sens des questions et nouvelles fiches par groupes
+
+Deux nouveaux réglages dans **Réglages**, propres à chaque membre.
+
+- **Sens des questions** : *Alterner anglais → français et français → anglais* (le réglage par défaut), *Toujours anglais → français* ou *Toujours français → anglais*. Il s'applique aux choix multiples (en français → anglais : on voit le mot français et on choisit le mot anglais), aux traductions à taper, aux exercices sur les expressions et aux phrases à trous (qui sont en français → anglais). En mode alterné, même les choix multiples changent de sens d'une fois à l'autre. La dictée reste proposée dans tous les cas, sauf si on coupe le son.
+- **Nouvelles fiches apprises à la suite** (de 1 à 10, 3 par défaut) : on découvre ce nombre de nouvelles fiches l'une après l'autre, puis Lexik pose une question sur chacune (dans le désordre) avant de passer au groupe suivant. Avec 1, chaque fiche est interrogée tout de suite après sa découverte. « Je connais déjà » retire la fiche du groupe.
+- Le nombre de nouvelles fiches par jour se règle toujours au même endroit (*Nouvelles fiches par jour*).
+
+### Pour la mise en ligne
+- **Migration à lancer d'abord** dans phpMyAdmin : `base/migration_004_sens_et_groupes.sql` (ajoute deux colonnes à `lexik_utilisateurs`, peut être relancée sans danger). Sans elle, la connexion ne marche plus avec le nouveau code.
+- Puis téléverser depuis `site/` (ce dossier contient aussi la 0.62 : il convient que la 0.62 soit déjà en ligne ou non) :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/_boot.php`, `api/accueil.php`, `api/reglages.php`, `api/revision.php` ;
+  - `includes/revision.php`, `includes/session.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Ne pas toucher à `includes/config.php` ni au `.htaccess`.
+
+## Version 0.62 (en préparation, 20 décembre 2026) : ordre aléatoire et choix des thèmes de la séance
+
+- **Ordre aléatoire** : les fiches d'une séance arrivent maintenant dans le désordre. Les nouvelles fiches sont tirées au hasard dans les thèmes de la séance (avant, elles arrivaient par ordre alphabétique), et les révisions du jour sont mélangées (les plus en retard restent prioritaires quand il y en a plus de 100).
+- **Choisir les thèmes de la séance** : sur l'accueil, sous « Aujourd'hui », le lien *Thèmes de la séance* ouvre la liste des thèmes. Cochez-en un ou plusieurs (un groupe de thèmes) : les chiffres du jour et la séance ne portent plus que sur eux, « Apprendre 10 fiches de plus » aussi. Le choix est retenu sur l'appareil, pour chaque membre. *Revenir à tous mes thèmes* (ou tout décocher) reprend tous les thèmes que vous étudiez.
+- On peut aussi cocher un thème qu'on n'étudie pas d'habitude, pour une séance ponctuelle. La séance « mes mots ratés » reste sur tous les thèmes.
+
+### Pour la mise en ligne
+- Aucune migration : la base ne change pas.
+- Téléverser depuis `site/` :
+  - `index.html` et **tout le dossier `assets/`** (les anciens fichiers de `assets/` peuvent être supprimés du serveur) ;
+  - `api/accueil.php`, `api/revision.php` ;
+  - `includes/revision.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+
 ## Version 0.61 (20 décembre 2026) : continuer après les nouvelles fiches du jour
 
 Après les 10 nouvelles fiches du jour, Lexik n'avait plus rien à proposer avant le lendemain.

@@ -4,6 +4,8 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { lire } from "../api.js";
 import { envoyerReponse } from "../hors-ligne.js";
+import { session } from "../session.js";
+import { parametreThemes } from "../choix-themes.js";
 import { t } from "../i18n.js";
 import { TYPES } from "../libelles.js";
 import { verifier, phraseATrous } from "../verification.js";
@@ -61,25 +63,54 @@ const premierSens = (traduction) => traduction.split("/")[0].trim();
 const EXPRESSIONS = ["idiome", "proverbe", "verbe_particule"];
 const sensReelPossible = (f) => !!f.sens_reel && (f.leurres.sens || []).length >= 2;
 
+// Réglages de la séance (0.63) : sens des questions et nombre de nouvelles fiches découvertes à la suite.
+const reglages = session.membre?.reglages || {};
+const SENS = ["en-fr", "fr-en"].includes(reglages.sens_revision) ? reglages.sens_revision : "alterne";
+const TAILLE_GROUPE = Math.max(1, Math.min(10, Number(reglages.taille_groupe) || 3));
+
+/** Sens du QCM : celui choisi dans les réglages, ou en alternance (le premier QCM d'une fiche reste anglais → français). */
+function sensQcm(f, passage = 0) {
+  const sens = SENS === "alterne" ? ((f.repetitions || 0) + passage) % 2 ? "fr-en" : "en-fr" : SENS;
+  // Pas assez d'autres mots anglais pour proposer 4 choix : on reste en anglais → français.
+  return sens === "fr-en" && (f.leurres.termes || []).length < 2 ? "en-fr" : sens;
+}
+
 /** Choix de l'exercice selon le stade de la fiche. */
 function exercicePour(f, passage = 0) {
   if (f.etat === "nouvelle") return { exercice: "decouverte", sens: "en-fr" };
-  if (passage > 0 || f.etat !== "revision" || f.repetitions < 2) return { exercice: "qcm", sens: "en-fr" };
-  // En révision : on fait tourner les exercices possibles pour cette fiche.
+  if (passage > 0 || f.etat !== "revision" || f.repetitions < 2) return { exercice: "qcm", sens: sensQcm(f, passage) };
+  // En révision : on fait tourner les exercices possibles pour cette fiche, dans le sens choisi.
   // SUPPOSITION : pour une expression, l'exercice « expression » remplace la traduction tapée en français (difficile à corriger).
   const tours = [];
-  if (EXPRESSIONS.includes(f.type)) tours.push({ exercice: "idiome", sens: sensReelPossible(f) ? "en-fr" : "fr-en" });
-  else tours.push({ exercice: "saisie", sens: "en-fr" });
-  if (f.exemples.some((e) => phraseATrous(e.phrase, f.terme))) tours.push({ exercice: "trous", sens: "fr-en" });
-  tours.push({ exercice: "saisie", sens: "fr-en" });
+  const expression = EXPRESSIONS.includes(f.type);
+  const aTrous = f.exemples.some((e) => phraseATrous(e.phrase, f.terme));
+  if (SENS !== "fr-en") {
+    if (!expression) tours.push({ exercice: "saisie", sens: "en-fr" });
+    else if (sensReelPossible(f)) tours.push({ exercice: "idiome", sens: "en-fr" });
+    else if (SENS === "en-fr") tours.push({ exercice: "qcm", sens: "en-fr" });
+  }
+  if (SENS !== "en-fr") {
+    if (expression && (SENS === "fr-en" || !sensReelPossible(f))) tours.push({ exercice: "idiome", sens: "fr-en" });
+    if (aTrous) tours.push({ exercice: "trous", sens: "fr-en" });
+    tours.push({ exercice: "saisie", sens: "fr-en" });
+  }
+  // La dictée (on écoute l'anglais, on l'écrit) reste dans tous les sens.
   if (!sansSon.value) tours.push({ exercice: "dictee", sens: "audio" });
   return tours[f.repetitions % tours.length];
 }
 
+/** Ce qui remplace la dictée quand on coupe le son. */
+const sansDictee = () => (SENS === "en-fr" ? "en-fr" : "fr-en");
+
 function creerEtape(f, exercice, sens, passage = 0) {
   const etapeCree = { fiche: f, exercice, sens, passage };
-  if (exercice === "qcm") {
-    etapeCree.choix = melanger([premierSens(f.traduction), ...f.leurres.traductions.slice(0, 3)]);
+  if (exercice === "qcm" && sens === "fr-en") {
+    // Quel est le mot anglais ? (parmi d'autres mots anglais du même thème)
+    etapeCree.bonne = f.terme;
+    etapeCree.choix = melanger([f.terme, ...f.leurres.termes.slice(0, 3)]);
+  } else if (exercice === "qcm") {
+    etapeCree.bonne = premierSens(f.traduction);
+    etapeCree.choix = melanger([etapeCree.bonne, ...f.leurres.traductions.slice(0, 3)]);
   } else if (exercice === "idiome" && sens === "en-fr") {
     // Que veut vraiment dire l'expression ? (son sens réel parmi ceux d'autres expressions)
     etapeCree.bonne = f.sens_reel;
@@ -98,20 +129,40 @@ function insererPlusLoin(etapeCree, ecart) {
   file.value.splice(indice, 0, etapeCree);
 }
 
+/**
+ * Met les fiches de la séance dans l'ordre : d'abord les révisions, puis les nouvelles fiches par groupes.
+ * Chaque groupe : on découvre TAILLE_GROUPE fiches à la suite, puis un QCM sur chacune (dans le désordre).
+ */
+function composerFile(fiches) {
+  const etapes = [];
+  const nouvelles = [];
+  for (const f of fiches) {
+    if (f.etat === "nouvelle") nouvelles.push(f);
+    else {
+      const { exercice, sens } = exercicePour(f);
+      etapes.push(creerEtape(f, exercice, sens));
+    }
+  }
+  for (let i = 0; i < nouvelles.length; i += TAILLE_GROUPE) {
+    const groupe = nouvelles.slice(i, i + TAILLE_GROUPE);
+    for (const f of groupe) etapes.push(creerEtape(f, "decouverte", "en-fr"));
+    // Le QCM de la découverte : marqué pour être retiré si on clique « Je connais déjà ».
+    for (const f of melanger(groupe)) etapes.push({ ...creerEtape(f, "qcm", sensQcm(f)), apresDecouverte: true });
+  }
+  return etapes;
+}
+
 /** Charge une séance : celle du jour, « mes mots ratés » (rates) ou des fiches de plus (plus). */
 async function charger(mode) {
   chargement.value = true;
   erreur.value = "";
   try {
-    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : ""));
+    const r = await lire("api/revision.php?action=seance" + (mode ? "&mode=" + mode : "") + (mode === "rates" ? "" : parametreThemes()));
     position.value = 0;
     phase.value = "question";
     bilan.value = { reponses: 0, justes: 0, nouvelles: 0, debut: Date.now() };
     encore.value = r.encore;
-    file.value = r.fiches.map((f) => {
-      const { exercice, sens } = exercicePour(f);
-      return creerEtape(f, exercice, sens);
-    });
+    file.value = composerFile(r.fiches);
     objectif.value = { objectif: r.objectif, faites: r.reponses_du_jour };
     if (!file.value.length) phase.value = "fin";
     preparerQuestion();
@@ -137,7 +188,7 @@ async function preparerQuestion() {
   if (etape.value?.exercice === "dictee" && phase.value === "question") parler(aDicter(fiche.value));
 }
 
-/** Nouvelle fiche vue : elle sera interrogée en QCM un peu plus loin. */
+/** Nouvelle fiche vue : elle sera interrogée en QCM à la fin de son groupe (déjà prévu dans la file). */
 async function apresDecouverte() {
   const f = fiche.value;
   envoiEnCours.value = true;
@@ -145,7 +196,6 @@ async function apresDecouverte() {
     await envoyerReponse({ action: "decouverte", fiche_id: f.id });
     bilan.value.nouvelles++;
     f.etat = "apprentissage";
-    insererPlusLoin(creerEtape(f, "qcm", "en-fr"), 3);
     suivante();
   } catch (e) {
     erreur.value = e.message;
@@ -157,7 +207,11 @@ async function apresDecouverte() {
 async function jeConnais() {
   envoiEnCours.value = true;
   try {
-    await envoyerReponse({ action: "connue", fiche_id: fiche.value.id, connue: true });
+    const f = fiche.value;
+    await envoyerReponse({ action: "connue", fiche_id: f.id, connue: true });
+    // Fiche déjà connue : pas de QCM de découverte pour elle.
+    const i = file.value.findIndex((e, n) => n > position.value && e.fiche === f && e.apresDecouverte);
+    if (i >= 0) file.value.splice(i, 1);
     suivante();
   } catch (e) {
     erreur.value = e.message;
@@ -175,18 +229,15 @@ function corriger(statut, reponse, attendu) {
 
 function choisir(choix) {
   if (phase.value !== "question") return;
-  if (etape.value.exercice === "idiome") {
-    corriger(choix === etape.value.bonne ? "exact" : "faux", choix, etape.value.bonne);
-    return;
-  }
-  const juste = choix === premierSens(fiche.value.traduction);
-  corriger(juste ? "exact" : "faux", choix, fiche.value.traduction);
+  const e = etape.value;
+  // Pour le QCM anglais → français, on montre toute la traduction (avec ses variantes) en correction.
+  const attendu = e.exercice === "qcm" && e.sens === "en-fr" ? fiche.value.traduction : e.bonne;
+  corriger(choix === e.bonne ? "exact" : "faux", choix, attendu);
 }
 
 /** La bonne réponse d'un choix multiple (QCM ou expression), pour la mettre en vert. */
 function bonChoix(c) {
-  if (etape.value.exercice === "idiome") return c === etape.value.bonne;
-  return c === resultat.value.attendu.split("/")[0].trim();
+  return c === etape.value.bonne;
 }
 
 /** Dictée : on réécoute, ou on passe à un autre exercice si on ne peut pas mettre le son. */
@@ -195,10 +246,10 @@ const aDicter = (f) => premierSens(f.terme);
 const reecouter = () => parler(aDicter(fiche.value));
 function couperSon() {
   sansSon.value = true;
-  // La dictée en cours et toutes celles à venir deviennent « Comment dit-on en anglais ».
+  // La dictée en cours et toutes celles à venir deviennent une traduction à taper (dans le sens choisi).
   for (let i = position.value; i < file.value.length; i++) {
     const e = file.value[i];
-    if (e.exercice === "dictee") file.value.splice(i, 1, creerEtape(e.fiche, "saisie", "fr-en", e.passage));
+    if (e.exercice === "dictee") file.value.splice(i, 1, creerEtape(e.fiche, "saisie", sansDictee(), e.passage));
   }
   preparerQuestion();
 }
@@ -242,7 +293,7 @@ async function noter(note) {
     if (resultat.value.statut !== "faux") bilan.value.justes++;
     if (r.a_revoir && e.passage + 1 < MAX_PASSAGES) {
       e.fiche.etat = r.etat;
-      insererPlusLoin(creerEtape(e.fiche, "qcm", "en-fr", e.passage + 1), 4);
+      insererPlusLoin(creerEtape(e.fiche, "qcm", sensQcm(e.fiche, e.passage + 1), e.passage + 1), 4);
     }
     suivante();
   } catch (err) {
@@ -347,12 +398,16 @@ function raccourcis(ev) {
             <h1>{{ fiche.equivalent || fiche.traduction }}</h1>
             <p v-if="fiche.sens_reel" class="aide">{{ fiche.sens_reel }}</p>
           </template>
+          <template v-else-if="etape.sens === 'fr-en'">
+            <p class="consigne">{{ t("Comment dit-on en anglais :") }}</p>
+            <h1>{{ fiche.traduction }}</h1>
+          </template>
           <template v-else>
             <p class="consigne">{{ t("Que veut dire :") }}</p>
             <h1 lang="en">{{ fiche.terme }} <BoutonVoix :texte="fiche.terme" /></h1>
           </template>
           <div class="choix">
-            <button v-for="(c, i) in choixQcm" :key="c" type="button" :lang="etape.exercice === 'idiome' && etape.sens === 'fr-en' ? 'en' : null"
+            <button v-for="(c, i) in choixQcm" :key="c" type="button" :lang="etape.sens === 'fr-en' ? 'en' : null"
                     :class="{ bon: phase === 'correction' && bonChoix(c), mauvais: phase === 'correction' && c === resultat.reponse && resultat.statut === 'faux' }"
                     :disabled="phase !== 'question'" @click="choisir(c)">
               <span class="touche">{{ i + 1 }}</span> {{ c }}

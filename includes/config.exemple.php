@@ -12,6 +12,10 @@ return [
     // Adresse publique de l'application, avec la barre finale : sert à construire les liens d'invitation.
     'url_site' => 'https://lexik.exemple.com/',
 
+    // Expéditeur des courriels d'invitation. Le domaine doit être rattaché à l'hébergement OVH.
+    // Vide = lexik@ suivi du domaine principal (ex. lexik@exemple.com).
+    'courriel_expediteur' => '',
+
     // Aide de l'IA (lot 5). Laisser vide pour la désactiver.
     'cle_api_claude' => '',
 ];
