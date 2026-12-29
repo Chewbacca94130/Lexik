@@ -41,6 +41,8 @@ input, select { font: inherit; padding: .45rem .6rem; border: 1px solid var(--li
 label { display: inline-flex; flex-direction: column; gap: .2rem; font-size: .9rem; color: var(--doux); }
 .formulaire-ligne { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin: .5rem 0 1rem; }
 form.en-ligne { display: inline-flex; gap: .4rem; align-items: center; margin: 0; }
+form.relance { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; margin: 0; max-width: 300px; }
+form.relance span { overflow-wrap: anywhere; }
 .champ-lien { width: 100%; margin-top: .4rem; font-family: ui-monospace, monospace; font-size: .85rem; }
 .onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
 .onglets a { padding: .35rem .8rem; border-radius: 999px; background: #e7ebf5; text-decoration: none; color: var(--encre); }

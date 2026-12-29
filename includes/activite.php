@@ -13,6 +13,7 @@ const TYPES_ACTIVITE = [
     'page'             => 'Page ouverte',
     'inscription'      => 'Inscription par invitation',
     'invitation_creee' => 'Invitation créée',
+    'invitation_relancee' => 'Invitation relancée',
     'role_modifie'     => 'Rôle modifié',
     'membre_desactive' => 'Membre désactivé',
     'membre_reactive'  => 'Membre réactivé',

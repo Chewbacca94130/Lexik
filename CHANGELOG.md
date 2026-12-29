@@ -1,5 +1,26 @@
 # Journal des versions — Lexik
 
+## Version 0.64 (en préparation, 29 décembre 2026) : invitations envoyées par courriel
+
+Dans **Administration → Famille → Membres et invitations** :
+
+- **L'invitation part toute seule** : indiquez l'adresse de la personne et son rôle, puis *Inviter*. Elle reçoit un courriel avec un bouton *Créer mon compte*. Si elle répond, sa réponse arrive à la personne qui l'a invitée.
+- **Relancer** : chaque invitation en attente a un bouton *Relancer*. Il renvoie le courriel avec un nouveau lien, valable 14 jours de plus (l'ancien lien ne marche plus). La date du dernier envoi est affichée.
+- Les invitations **expirées** restent dans la liste, pour pouvoir les relancer ou les annuler.
+- Une invitation créée sans adresse peut être envoyée plus tard : tapez l'adresse sur sa ligne, puis *Envoyer*.
+- Sans adresse, ou si le courriel ne peut pas partir, le lien à copier s'affiche comme avant.
+
+### Pour la mise en ligne
+- **Migrations à lancer d'abord** dans phpMyAdmin, dans l'ordre : `base/migration_004_sens_et_groupes.sql` (sauf si la 0.63 est déjà en ligne), puis `base/migration_005_envoi_invitations.sql` (ajoute une colonne à `lexik_invitations`). Les deux peuvent être relancées sans danger.
+- Puis téléverser depuis `site/` (ce dossier contient aussi la 0.62 et la 0.63) :
+  - `index.html` et **tout le dossier `assets/`** (inutile si la 0.63 est déjà en ligne) ;
+  - `admin/admin.css`, `admin/membres.php` ;
+  - `api/_boot.php`, `api/accueil.php`, `api/reglages.php`, `api/revision.php` ;
+  - `includes/activite.php`, `includes/courriel.php` (nouveau), `includes/invitations.php`, `includes/revision.php`, `includes/session.php`, `includes/textes_en.php`, `includes/version.php` ;
+  - `CHANGELOG.md`.
+- Facultatif : pour choisir l'adresse d'expéditeur, ajouter `'courriel_expediteur' => 'adresse@votre-domaine'` dans `includes/config.php`. Sans cette ligne, c'est `lexik@` suivi du domaine principal.
+- Ne pas écraser `includes/config.php` ni le `.htaccess`.
+
 ## Version 0.63 (en préparation, 20 décembre 2026) : sens des questions et nouvelles fiches par groupes
 
 Deux nouveaux réglages dans **Réglages**, propres à chaque membre.

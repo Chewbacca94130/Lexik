@@ -17,14 +17,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         return (int) $st->fetchColumn();
     };
 
+    // Un membre déjà inscrit n'a pas besoin d'invitation.
+    $dejaMembre = function (string $courriel) use ($pdo): bool {
+        $st = $pdo->prepare('SELECT COUNT(*) FROM lexik_utilisateurs WHERE courriel = ?');
+        $st->execute([$courriel]);
+        return (int) $st->fetchColumn() > 0;
+    };
+
     if ($action === 'inviter') {
         $role = (string) ($_POST['role'] ?? '');
         $courriel = mb_strtolower(trim((string) ($_POST['courriel'] ?? '')));
         if (!role_valide($role)) { flash(t('Rôle inconnu.'), 'erreur'); rediriger('membres.php'); }
         if ($courriel !== '' && !courriel_valide($courriel)) { flash(t('Adresse courriel invalide.'), 'erreur'); rediriger('membres.php'); }
-        $_SESSION['dernier_lien'] = creer_invitation((int) $moi['id'], $role, $courriel);
+        if ($courriel !== '' && $dejaMembre($courriel)) { flash(t('%s a déjà un compte.', $courriel), 'erreur'); rediriger('membres.php'); }
+        $inv = creer_invitation((int) $moi['id'], $role, $courriel);
         journaliser((int) $moi['id'], 'invitation_creee', libelle_role($role) . ($courriel ? " · $courriel" : ''));
-        flash(t('Invitation créée. Copiez le lien ci-dessous et envoyez-le à la personne (valable %d jours).', JOURS_INVITATION));
+        if ($courriel === '') {
+            $_SESSION['dernier_lien'] = $inv['lien'];
+            flash(t('Invitation créée. Copiez le lien ci-dessous et envoyez-le à la personne (valable %d jours).', JOURS_INVITATION));
+        } elseif (envoyer_invitation($inv['id'], $courriel, $inv['lien'], $moi)) {
+            flash(t('Invitation envoyée à %s (valable %d jours).', $courriel, JOURS_INVITATION));
+        } else {
+            $_SESSION['dernier_lien'] = $inv['lien'];
+            flash(t('Invitation créée, mais le courriel n’a pas pu partir. Copiez le lien ci-dessous et envoyez-le vous-même.'), 'erreur');
+        }
+    } elseif ($action === 'relancer') {
+        // Une invitation créée sans adresse peut en recevoir une au moment de la relance.
+        $courriel = mb_strtolower(trim((string) ($_POST['courriel'] ?? '')));
+        if (!courriel_valide($courriel)) { flash(t('Adresse courriel invalide.'), 'erreur'); rediriger('membres.php'); }
+        if ($dejaMembre($courriel)) { flash(t('%s a déjà un compte.', $courriel), 'erreur'); rediriger('membres.php'); }
+        $lien = renouveler_invitation($id, $courriel);
+        if ($lien === null) { flash(t('Cette invitation a déjà été utilisée ou annulée.'), 'erreur'); rediriger('membres.php'); }
+        journaliser((int) $moi['id'], 'invitation_relancee', $courriel);
+        if (envoyer_invitation($id, $courriel, $lien, $moi)) {
+            flash(t('Invitation renvoyée à %s avec un nouveau lien, valable %d jours. L’ancien lien ne marche plus.', $courriel, JOURS_INVITATION));
+        } else {
+            $_SESSION['dernier_lien'] = $lien;
+            flash(t('Le courriel n’a pas pu partir. Copiez le nouveau lien ci-dessous et envoyez-le vous-même : l’ancien ne marche plus.'), 'erreur');
+        }
     } elseif ($action === 'revoquer') {
         $pdo->prepare('DELETE FROM lexik_invitations WHERE id = ? AND utilisee_le IS NULL')->execute([$id]);
         flash(t('Invitation annulée.'));
@@ -47,9 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $membres = $pdo->query('SELECT id, nom, courriel, role, actif, derniere_connexion, cree_le FROM lexik_utilisateurs ORDER BY actif DESC, nom')->fetchAll();
-$invitations = $pdo->query('SELECT i.id, i.courriel, i.role, i.expire_le, i.cree_le, u.nom AS par
+$invitations = $pdo->query('SELECT i.id, i.courriel, i.role, i.expire_le, i.envoyee_le, i.expire_le <= NOW() AS expiree, u.nom AS par
                             FROM lexik_invitations i LEFT JOIN lexik_utilisateurs u ON u.id = i.cree_par
-                            WHERE i.utilisee_le IS NULL AND i.expire_le > NOW() ORDER BY i.cree_le DESC')->fetchAll();
+                            WHERE i.utilisee_le IS NULL ORDER BY i.cree_le DESC')->fetchAll();
 $lien = $_SESSION['dernier_lien'] ?? null;
 unset($_SESSION['dernier_lien']);
 
@@ -75,18 +105,24 @@ entete(t('Membres et invitations'), 'membres');
 <form method="post" class="formulaire-ligne">
   <?= champ_csrf() ?><input type="hidden" name="action" value="inviter">
   <label><?= h(t('Rôle')) ?> <select name="role"><?= choix_roles('apprenant') ?></select></label>
-  <label><?= h(t('Courriel (facultatif)')) ?> <input type="email" name="courriel" maxlength="190" placeholder="<?= h(t('prérempli dans le formulaire')) ?>"></label>
-  <button><?= h(t('Créer le lien d’invitation')) ?></button>
+  <label><?= h(t('Courriel')) ?> <input type="email" name="courriel" maxlength="190" placeholder="<?= h(t('vide = lien à copier')) ?>"></label>
+  <button><?= h(t('Inviter')) ?></button>
 </form>
-<p class="aide"><?= h(t('Il n’y a pas d’inscription libre : seule une personne qui a reçu un lien peut créer son compte.')) ?> <a href="roles.php"><?= h(t('Voir le détail des rôles')) ?></a>.</p>
+<p class="aide"><?= h(t('Avec une adresse, l’invitation part directement par courriel. Sans adresse, vous obtenez un lien à copier.')) ?> <?= h(t('Il n’y a pas d’inscription libre : seule une personne qui a reçu une invitation peut créer son compte.')) ?> <a href="roles.php"><?= h(t('Voir le détail des rôles')) ?></a>.</p>
 
 <?php if ($invitations): ?>
 <h2><?= h(t('Invitations en attente')) ?></h2>
 <div class="table-defilante"><table class="tableau">
-  <thead><tr><th><?= h(t('Courriel')) ?></th><th><?= h(t('Rôle')) ?></th><th><?= h(t('Créée par')) ?></th><th><?= h(t('Expire le')) ?></th><th></th></tr></thead>
+  <thead><tr><th><?= h(t('Courriel')) ?></th><th><?= h(t('Rôle')) ?></th><th><?= h(t('Créée par')) ?></th><th><?= h(t('Dernier envoi')) ?></th><th><?= h(t('Expire le')) ?></th><th></th></tr></thead>
   <tbody>
   <?php foreach ($invitations as $i): ?>
-    <tr><td><?= h($i['courriel'] ?: '—') ?></td><td><?= h(libelle_role($i['role'])) ?></td><td><?= h($i['par']) ?></td><td><?= date_fr($i['expire_le'], false) ?></td>
+    <tr>
+      <td><form method="post" class="relance"><?= champ_csrf() ?><input type="hidden" name="action" value="relancer"><input type="hidden" name="id" value="<?= (int) $i['id'] ?>">
+        <?php if ($i['courriel'] !== ''): ?><input type="hidden" name="courriel" value="<?= h($i['courriel']) ?>"><span><?= h($i['courriel']) ?></span>
+        <?php else: ?><input type="email" name="courriel" required maxlength="190" aria-label="<?= h(t('Courriel')) ?>" placeholder="<?= h(t('adresse où envoyer')) ?>"><?php endif; ?>
+        <button class="petit"><?= h($i['courriel'] !== '' ? t('Relancer') : t('Envoyer')) ?></button></form></td>
+      <td><?= h(libelle_role($i['role'])) ?></td><td><?= h($i['par']) ?></td><td><?= date_fr($i['envoyee_le']) ?></td>
+      <td><?= $i['expiree'] ? h(t('Expirée')) : date_fr($i['expire_le'], false) ?></td>
       <td><form method="post"><?= champ_csrf() ?><input type="hidden" name="action" value="revoquer"><input type="hidden" name="id" value="<?= (int) $i['id'] ?>"><button class="lien"><?= h(t('Annuler')) ?></button></form></td></tr>
   <?php endforeach; ?>
   </tbody>

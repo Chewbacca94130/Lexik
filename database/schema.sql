@@ -38,10 +38,11 @@ CREATE TABLE IF NOT EXISTS lexik_utilisateurs (
 CREATE TABLE IF NOT EXISTS lexik_invitations (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   jeton_hash   CHAR(64)     NOT NULL,
-  courriel     VARCHAR(190) NOT NULL DEFAULT '',           -- facultatif : prérempli dans le formulaire
+  courriel     VARCHAR(190) NOT NULL DEFAULT '',           -- facultatif : adresse où l'invitation est envoyée
   role         VARCHAR(20)  NOT NULL DEFAULT 'apprenant',
   cree_par     INT UNSIGNED NOT NULL,
   expire_le    DATETIME     NOT NULL,
+  envoyee_le   DATETIME     NULL,                          -- dernier envoi par courriel (0.64)
   utilisee_le  DATETIME     NULL,
   utilisee_par INT UNSIGNED NULL,
   cree_le      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
